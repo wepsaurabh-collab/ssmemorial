@@ -19,7 +19,7 @@
      device kisi purane script par atka hai woh apne aap isi par aa jayega.
      ====================================================================== -->
 <script>
-var API_URL = "https://script.google.com/macros/s/AKfycbw5cRyRlhS2jDozRGP2nlI5xiVc96E86kVHKoA4cKp_1YtA9MsfQCcie3n8Q2Tlj6OCgg/exec";
+var API_URL = "https://script.google.com/macros/s/AKfycbwx1cknv9EfGN7rDrckVgFs4Zx3uek_dEV11XAYOrrFQKAwO2WclflqBnYBA-dwmTwGnA/exec";
 </script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -702,6 +702,18 @@ code{background:#f1ece4;border-radius:8px;padding:3px 8px;font-size:12.5px;word-
 .retrow small{flex:0 0 auto;color:#6b6b6b}
 .ret-note{margin-top:10px;font-size:12.5px;color:#4a4a4a}
 
+/* ------------------------------------------------- choosing the columns */
+.expgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;
+  text-align:left;max-height:50vh;overflow:auto;padding:4px 2px}
+.expopt{display:flex;align-items:center;gap:8px;font-size:13.5px;padding:3px 4px;
+  border-radius:7px;cursor:pointer;min-width:0}
+.expopt:hover{background:#eef3fb}
+.expopt input{width:17px;height:17px;flex:0 0 auto}
+.expopt span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.expall{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13.5px;
+  text-align:left;padding-top:10px;border-top:1px solid #e3e8f0}
+.expall input{width:17px;height:17px}
+
 /* marks entry: a number box in a table row is not a full-width field */
 .mk-in{max-width:120px}
 
@@ -1300,6 +1312,15 @@ if (!/^(teacher|principal|admin|office|master)$/.test(window.START_ROLE)) {
           </div>
         </div>
         <div class="tilegrid" id="homeTiles"></div>
+
+        <!-- The counter PIN. Everybody reaches it from here, because the
+             director and the principal never open Settings. -->
+        <div class="card" id="pinCard" hidden style="margin-top:18px">
+          <div class="card-head"><div><h3 class="hic" data-ic="🔑" data-tone="gold" data-i18n="pin.title">Counter PIN</h3>
+            <p data-i18n="pin.sub">Typed when taking a fee, so the receipt names who took the money</p></div></div>
+          <div id="pinRows" class="list"></div>
+          <p class="hint" data-i18n="pin.hint">A PIN is four digits. Leave it unset and nothing is asked at the counter.</p>
+        </div>
       </section>
 
       <section id="pg-dash" class="page">
@@ -1459,6 +1480,12 @@ if (!/^(teacher|principal|admin|office|master)$/.test(window.START_ROLE)) {
                 <div class="field"><label data-i18n="rep.th.who">Taken by</label><input id="fCollBy" data-i18n-ph="fee.staffname" placeholder="Staff name"></div>
                 <div class="field"><label data-i18n="c.remarks">Remarks</label><input id="fRemarks" data-i18n-ph="c.optional" placeholder="optional"></div>
               </div>
+              <!-- shown only when a counter PIN has been set for this role -->
+              <div class="field" id="fPinBox" hidden style="max-width:220px">
+                <label data-i18n="fee.pin">Your counter PIN</label>
+                <input id="fPin" type="password" inputmode="numeric" maxlength="4"
+                       autocomplete="off" placeholder="••••" oninput="onlyDigits(this,4)">
+              </div>
               <div class="btn-row">
                 <button class="btn ok lg" style="flex:1" onclick="savePayment()" data-i18n="fee.takeprint">Take payment &amp; print</button>
                 <button class="btn warn lg" onclick="saveConcessionOnly()" data-i18n="fee.waiveonly">Waive only</button>
@@ -1585,7 +1612,9 @@ if (!/^(teacher|principal|admin|office|master)$/.test(window.START_ROLE)) {
       <section id="pg-stu" class="page">
         <div class="split-3-2">
           <div class="card">
-            <div class="card-head"><div><h3 class="hic" data-i18n="stu.directory" data-ic="👧" data-tone="blue">Student list</h3></div></div>
+            <div class="card-head"><div><h3 class="hic" data-i18n="stu.directory" data-ic="👧" data-tone="blue">Student list</h3></div>
+              <div class="spacer"></div>
+              <button class="btn sm ghost" onclick="openExport()">⬇️ <span data-i18n="exp.btn">Export</span></button></div>
             <div class="grid g2">
               <div class="field"><label data-i18n="c.class">Class</label><select id="pCls" class="cls-opt" onchange="loadPick('stu')"></select></div>
               <div class="field"><label data-i18n="c.section">Section</label><select id="pSec" class="sec-opt" onchange="loadPick('stu')"></select></div>
@@ -1670,7 +1699,7 @@ if (!/^(teacher|principal|admin|office|master)$/.test(window.START_ROLE)) {
 
       <!-- -------------------------------------------- STAFF & SALARY -->
       <section id="pg-staff" class="page">
-        <div class="card">
+        <div class="card" id="assignCard">
           <div class="card-head"><div><h3 class="hic" data-i18n="staff.assign" data-ic="👨‍🏫" data-tone="blue">Who teaches which class</h3>
             <p data-i18n="staff.assignhint">Tap a class to give it to a teacher. It saves the moment you tap.</p></div>
             <div class="spacer"></div>
@@ -1679,9 +1708,9 @@ if (!/^(teacher|principal|admin|office|master)$/.test(window.START_ROLE)) {
         </div>
 
         <div class="split-3-2">
-          <div class="card">
+          <div class="card" id="staffListCard">
             <div class="card-head"><div><h3 class="hic" data-i18n="nav.staff" data-ic="👥">Staff</h3></div><div class="spacer"></div>
-              <button class="btn sm ghost" onclick="toggle('tAddForm', true)" data-i18n="staff.add">+ Add someone</button></div>
+              <button class="btn sm ghost" id="tAddBtn" onclick="toggle(&#39;tAddForm&#39;, true)" data-i18n="staff.add">+ Add someone</button></div>
             <div id="tAddForm1" hidden>
               <div class="grid g2">
                 <div class="field"><label data-i18n="c.name">Full name</label><input id="ntName"></div>
@@ -1722,7 +1751,9 @@ if (!/^(teacher|principal|admin|office|master)$/.test(window.START_ROLE)) {
                 <p class="hint"><span data-i18n="staff.portallink">Teacher portal link</span>: <code id="teacherLink">—</code></p>
               </div>
 
-              <div class="panel plain">
+              <!-- paying the salary belongs to the director now; the office
+                   keeps the records and the teacher PINs -->
+              <div class="panel plain" id="salaryPanel">
                 <div class="card-head"><div><h3 class="hic" data-i18n="staff.paysalary" data-ic="💰" data-tone="green">Pay salary</h3></div></div>
                 <div class="grid g3">
                   <div class="field"><label data-i18n="dues.whichmonth">Month</label><select id="tMon" class="month-opt"></select></div>
@@ -1737,7 +1768,7 @@ if (!/^(teacher|principal|admin|office|master)$/.test(window.START_ROLE)) {
                 <button class="btn ok block" onclick="saveSalary()" data-i18n="staff.payprint">Pay &amp; print the slip</button>
               </div>
 
-              <div class="panel gold">
+              <div class="panel gold" id="quickExpPanel">
                 <div class="card-head"><div><h3 class="hic" data-i18n="staff.quickexp" data-ic="⚡">Quick expense for this person</h3>
                   <p data-i18n="staff.quickexp.sub">One tap for an advance, bonus or reimbursement</p></div></div>
                 <div class="seg" id="qeTypes" style="margin-bottom:11px"></div>
@@ -2849,6 +2880,33 @@ var HI = {
   'res.principal': 'प्रधानाचार्य',
   /* a child who has stopped coming */
   'set.endpoint.pinned': 'यह link page के अंदर ही लिखा है (index.html में सबसे ऊपर API_URL), इसलिए हर device पर यही रहेगा। बदलना हो तो वही एक line बदलकर page दोबारा upload कीजिए।',
+  /* the counter PIN */
+  'pin.title': 'काउंटर PIN',
+  'pin.sub': 'फ़ीस लेते समय डालना होगा, ताकि रसीद पर सही नाम आए कि पैसा किसने लिया',
+  'pin.hint': 'PIN चार अंकों का होता है। न रखें तो काउंटर पर कुछ नहीं पूछा जाएगा।',
+  'pin.you': 'आप',
+  'pin.on': 'PIN लगा हुआ है',
+  'pin.off': 'कोई PIN नहीं — कुछ नहीं पूछा जाएगा',
+  'pin.set': 'PIN लगाइए',
+  'pin.change': 'बदलिए',
+  'pin.clear': 'हटाइए',
+  'pin.clearask': 'इसके बाद काउंटर पर कुछ नहीं पूछा जाएगा।',
+  'pin.four': 'चार अंक',
+  'pin.saved': 'PIN सेव हो गया',
+  'pin.cleared': 'PIN हटा दिया',
+  'fee.pin': 'आपका काउंटर PIN',
+  'fee.pinask': 'पैसा लेने के लिए अपना चार अंकों का PIN डालिए।',
+  /* taking the list away */
+  'exp.btn': 'Export',
+  'exp.title': 'कौन-कौन से column चाहिए?',
+  'exp.inactive': 'जो बच्चे जा चुके हैं उन्हें भी शामिल कीजिए',
+  'exp.go': 'फ़ाइल बनाइए',
+  'exp.all': 'सब टिक कीजिए',
+  'exp.pick': 'कम से कम एक column टिक कीजिए।',
+  'exp.making': 'फ़ाइल बन रही है…',
+  'exp.done': 'बच्चों का data निकल गया',
+  'exp.none': 'निकालने को कुछ नहीं',
+  'exp.none2': 'चुनी हुई class और section में कोई बच्चा नहीं मिला।',
   'app.moved': 'यह device अब स्कूल की मौजूदा workbook पर कर दिया गया है।',
   'att.awayhead': 'बच्चे नहीं आ रहे हैं, पिछले',
   'att.awaydaysword': 'दिन या उससे ज़्यादा से',
@@ -3238,12 +3296,15 @@ var PAGE_META = {
   dash:  { key: 'nav.dashboard',  t: 'Dashboard',        c: "Today's overview",               scope: 'base',       ic: '\uD83D\uDCCA' },
   att:   { key: 'nav.attendance', t: 'Attendance',       c: 'Daily roll call',                scope: 'attendance', ic: '\uD83D\uDCCB' },
   fee:   { key: 'nav.fee',        t: 'Fee Collection',   c: 'Payment, concession, receipt',   scope: 'receipts',   ic: '\uD83D\uDCB0' },
-  adm:   { key: 'nav.admission',  t: 'New Admission',    c: 'Add a new student',              scope: 'receipts',   ic: '\uD83D\uDC76' },
-  dues:  { key: 'nav.dues',       t: 'Dues & Reminders', c: 'Balances and bulk actions',      scope: 'receipts',   ic: '\u23F3' },
+  adm:   { key: 'nav.admission',  t: 'New Admission',    c: 'Add a new student',              scope: 'admit',      ic: '\uD83D\uDC76' },
+  dues:  { key: 'nav.dues',       t: 'Dues & Reminders', c: 'Balances and bulk actions',      scope: 'remind',     ic: '\u23F3' },
   appr:  { key: 'nav.approvals',  t: 'Approvals',        c: 'Class change requests',          scope: 'approve',    ic: '\u2705' },
   stu:   { key: 'nav.students',   t: 'Students',         c: 'Records, promotion, exit',       scope: 'update',     ic: '\uD83D\uDC67' },
   icard: { key: 'nav.icards',     t: 'I-Cards',          c: 'Bulk identity cards',            scope: 'base',       ic: '\uD83E\uDEAA' },
-  staff: { key: 'nav.staff',      t: 'Staff & Salary',   c: 'Salary, PINs and expenses',      scope: 'staff',      ic: '\uD83D\uDC68\u200D\uD83C\uDFEB' },
+  /* Two doors into one page: the office keeps the staff records and the
+     teacher PINs, the director pays the salary. Whoever holds either
+     scope sees the page, and the page shows only their half. */
+  staff: { key: 'nav.staff',      t: 'Staff & Salary',   c: 'Salary, PINs and expenses',      scope: ['staff', 'salary'], ic: '\uD83D\uDC68\u200D\uD83C\uDFEB' },
   exp:   { key: 'nav.expenses',   t: 'Expenses',         c: 'Everything the school pays out', scope: 'expense',    ic: '\uD83D\uDCB8' },
   marks: { key: 'nav.marks',      t: 'Marks',            c: 'Enter marks for your class',     scope: 'marks',      ic: '\uD83D\uDCDD' },
   res:   { key: 'nav.results',    t: 'Results',          c: 'Result cards, class by class',   scope: 'results',    ic: '\uD83C\uDFC6' },
@@ -3352,7 +3413,7 @@ var READ_ONLY = {};
  'apiStudentForCorrection apiTeacherList apiTeacherDetails apiExpenseList apiAuditLog ' +
  'apiAttendanceHome apiAttendanceSheet apiAttendanceRegister apiAttendanceReport ' +
  'apiMarkSheet apiMarksSetup apiMarksProgress apiClassResults apiClassRequests ' +
- 'apiLongAbsent apiReturnPreview ' +
+ 'apiLongAbsent apiReturnPreview apiCounterPins ' +
  'apiPendingCount apiICardDetails apiMyClassStudents apiFeeStructure apiGetSettings ' +
  'apiCredentials apiHealthCheck apiBackupStatus apiSelfTest')
   .split(' ').forEach(function (n) { READ_ONLY[n] = true; });
@@ -3899,7 +3960,113 @@ function roleName() {
 /* No blanket bypass — see auth_() on the server. A role has exactly what
    ROLE_SCOPES gives it, and the browser must agree with the server or the
    menu offers pages whose every button then fails. */
-function has(scope) { return !scope || ST.scopes.indexOf(scope) >= 0; }
+/**
+ * Does this person hold the scope a page asks for?
+ *
+ * A page may name several, and holding any one of them is enough — Staff &
+ * Salary is open both to the office, who keep the records, and to the
+ * director, who pays the salary, and each sees only their own half of it.
+ */
+function has(scope) {
+  if (!scope) return true;
+  if (Array.isArray(scope)) {
+    return scope.some(function (s) { return ST.scopes.indexOf(s) >= 0; });
+  }
+  return ST.scopes.indexOf(scope) >= 0;
+}
+
+/**
+ * Staff & Salary belongs to two people now.
+ *
+ * The office keeps the records, assigns classes and issues teacher PINs.
+ * The director pays the salary. Both open the same page, so each is shown
+ * only the half that is theirs — hiding it rather than greying it out,
+ * because a button that cannot be pressed only invites the question why.
+ */
+function shapeStaffPage() {
+  var office = has('staff');
+  var pays = has('salary');
+  [['assignCard', office], ['salaryPanel', pays], ['quickExpPanel', has('expense')]]
+    .forEach(function (pair) {
+      var el = $(pair[0]);
+      if (el) el.hidden = !pair[1];
+    });
+  /* the record form is the office's; the director only reads the list */
+  var add = $('tAddBtn');
+  if (add) add.hidden = !office;
+}
+
+/* ===================================================== the counter PIN
+ *
+ * Four digits typed before money is taken. Not a second login — the person
+ * is already signed in — but the app sits open on a desk all day and the
+ * receipt has to name whoever actually took the note.
+ *
+ * The PIN itself never comes back from the server. All the app learns is
+ * which roles have one set, which is all it needs to decide what to show.
+ */
+function loadCounterPins() {
+  var card = $('pinCard');
+  if (!card) return;
+  apiQuiet('apiCounterPins').then(function (r) {
+    ST.pinNeeded = (r.roles || []).some(function (x) { return x.mine && x.set; });
+    var box = $('fPinBox');
+    if (box) box.hidden = !ST.pinNeeded;
+
+    var rows = (r.roles || []).filter(function (x) { return r.canSetAll || x.mine; });
+    card.hidden = !rows.length;
+    $('pinRows').innerHTML = rows.map(function (x) {
+      return '<div class="li"><div class="meta"><b>' + esc(x.label) +
+        (x.mine ? ' <span class="tag sch">' + T('pin.you', 'you') + '</span>' : '') +
+        '</b><span>' + (x.set ? T('pin.on', 'a PIN is set') : T('pin.off', 'no PIN — nothing is asked')) +
+        '</span></div>' +
+        '<button class="btn sm" onclick="setCounterPin(\'' + esc(x.role) + '\')">' +
+          (x.set ? T('pin.change', 'Change') : T('pin.set', 'Set a PIN')) + '</button>' +
+        (x.set ? '<button class="btn sm ghost" onclick="clearCounterPin(\'' + esc(x.role) + '\')">' +
+          T('pin.clear', 'Remove') + '</button>' : '') +
+        '</div>';
+    }).join('');
+  }).catch(function () { card.hidden = true; });
+}
+
+function setCounterPin(role) {
+  Swal.fire({
+    title: T('pin.title', 'Counter PIN'),
+    input: 'text',
+    inputAttributes: { inputmode: 'numeric', maxlength: 4, autocomplete: 'off' },
+    inputLabel: T('pin.four', 'Four digits'),
+    showCancelButton: true,
+    confirmButtonText: T('c.save', 'Save'),
+    preConfirm: function (v) {
+      if (!/^\d{4}$/.test(String(v || '').trim())) {
+        Swal.showValidationMessage(T('pin.four', 'Four digits'));
+        return false;
+      }
+      return String(v).trim();
+    }
+  }).then(function (r) {
+    if (!r.isConfirmed) return;
+    api('apiSetCounterPin', role, r.value).then(function (res) {
+      if (!res.ok) return Swal.fire(T('msg.error', 'Error'), TE(res.message) || res.message, 'error');
+      toast(T('pin.saved', 'PIN saved'));
+      loadCounterPins();
+    }).catch(fail);
+  });
+}
+
+function clearCounterPin(role) {
+  Swal.fire({
+    title: T('pin.clear', 'Remove'),
+    text: T('pin.clearask', 'After this, nothing is asked at the counter.'),
+    icon: 'warning', showCancelButton: true
+  }).then(function (r) {
+    if (!r.isConfirmed) return;
+    api('apiSetCounterPin', role, '').then(function () {
+      toast(T('pin.cleared', 'PIN removed'));
+      loadCounterPins();
+    }).catch(fail);
+  });
+}
 
 function applyRoleToNav() {
   document.querySelectorAll('.navitem[data-pg]').forEach(function (b) {
@@ -3939,7 +4106,8 @@ function go(pg) {
   if (pg === 'dash') loadDashboard();
   if (pg === 'tdash' || pg === 'att') initAttendance();
   if (pg === 'appr') loadApprovals();
-  if (pg === 'staff') loadTeachers();
+  if (pg === 'staff') { shapeStaffPage(); loadTeachers(); }
+  if (pg === 'home') loadCounterPins();
   if (pg === 'exp') initExpensePage();
   if (pg === 'marks') initMarksPage();
   if (pg === 'res') initResultsPage();
@@ -4627,6 +4795,105 @@ function uploadPhotoFor(id, name) {
     input.click();
   });
 }
+
+
+/* ================================================ taking the list away
+ *
+ * Tick the columns, get a file. The office wants a different set every
+ * time — phone numbers for one thing, bus routes for another — so the
+ * columns are theirs to choose rather than fixed here.
+ *
+ * It is written as CSV with a byte-order mark in front. Apps Script cannot
+ * return a binary workbook at all, so the file has to be built in the
+ * browser either way; CSV opens in Excel on a double click, carries Hindi
+ * names correctly because of that mark, and needs no library loaded from
+ * anywhere — which matters on a school's connection.
+ */
+var EXPORT_DEFAULT = ['id', 'name', 'cls', 'section', 'roll', 'father', 'phone'];
+
+function openExport() {
+  api('apiExportFields').then(function (fields) {
+    var boxes = fields.map(function (f) {
+      var on = EXPORT_DEFAULT.indexOf(f.key) >= 0 ? ' checked' : '';
+      return '<label class="expopt"><input type="checkbox" value="' + esc(f.key) + '"' + on + '>' +
+        '<span>' + esc(f.label) + '</span></label>';
+    }).join('');
+    Swal.fire({
+      title: T('exp.title', 'Which columns do you want?'),
+      width: 560,
+      html: '<div class="expgrid">' + boxes + '</div>' +
+        '<label class="expall"><input type="checkbox" id="expInactive">' +
+        T('exp.inactive', 'Include students who have left') + '</label>',
+      showCancelButton: true,
+      confirmButtonText: T('exp.go', 'Make the file'),
+      didOpen: function () {
+        /* the list runs to two dozen columns; a tick-all saves the office
+           from twenty-four taps when they want the lot */
+        var head = document.querySelector('.swal2-title');
+        if (!head) return;
+        var all = document.createElement('button');
+        all.type = 'button';
+        all.className = 'btn sm ghost';
+        all.style.cssText = 'margin-top:8px';
+        all.textContent = T('exp.all', 'Tick everything');
+        all.onclick = function () {
+          var on = !document.querySelector('.expgrid input:not(:checked)');
+          document.querySelectorAll('.expgrid input').forEach(function (c) { c.checked = !on; });
+        };
+        head.appendChild(all);
+      },
+      preConfirm: function () {
+        var picked = [].slice.call(document.querySelectorAll('.expgrid input:checked'))
+          .map(function (c) { return c.value; });
+        if (!picked.length) {
+          Swal.showValidationMessage(T('exp.pick', 'Tick at least one column.'));
+          return false;
+        }
+        return { fields: picked, includeInactive: $('expInactive').checked };
+      }
+    }).then(function (r) {
+      if (!r.isConfirmed) return;
+      runExport(r.value);
+    });
+  }).catch(fail);
+}
+
+function runExport(pick) {
+  busy(T('exp.making', 'Making the file…'));
+  api('apiExportStudents', {
+    cls: val('pCls'), section: val('pSec'),
+    fields: pick.fields, includeInactive: pick.includeInactive
+  }).then(function (r) {
+    Swal.close();
+    if (!r.count) {
+      return Swal.fire(T('exp.none', 'Nothing to export'),
+        T('exp.none2', 'No student matched the class and section chosen.'), 'info');
+    }
+    downloadCsv(r.name, [r.headers].concat(r.rows));
+    toast(r.count + ' ' + T('exp.done', 'students exported'));
+  }).catch(function (e) { Swal.close(); fail(e); });
+}
+
+function downloadCsv(name, rows) {
+  var cell = function (v) {
+    var t = v === null || v === undefined ? '' : String(v);
+    /* a name with a comma, a quote or a line break in it would otherwise
+       split into two columns halfway down the sheet */
+    return /[",\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+  };
+  var csv = rows.map(function (r) { return r.map(cell).join(','); }).join('\r\n');
+  /* the mark is what makes Excel read it as UTF-8; without it Hindi names
+     arrive as mojibake and the office blames the app */
+  var blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = String(name || 'Students').replace(/[^\w\- ]+/g, '') + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+}
 </script>
 <!-- JsFees -->
 <script>
@@ -4713,9 +4980,37 @@ function renderDues() {
   recalcFee();
 }
 
+/**
+ * Tick a month, get the whole month.
+ *
+ * A family owes school fee and bus fare for the same month, on two lines.
+ * Ticking them one at a time meant four taps for two months, and the office
+ * does this forty times a morning. So ticking any line of a month ticks the
+ * rest of that month with it.
+ *
+ * Unticking does not work the other way round: it clears only the line that
+ * was pressed. That is the point — the school takes the whole month by
+ * default and drops the bus fare by hand when a child did not use it.
+ */
 function markRow(i) {
   var cb = $('duec' + i);
-  $('dueRow' + i).classList.toggle('on', cb.checked);
+  paintRow(i);
+  if (!cb.checked) return;
+
+  var month = ST.lines[i].month;
+  if (!month) return;                       /* an extra charge has no month */
+  ST.lines.forEach(function (l, j) {
+    if (j === i || l.month !== month) return;
+    var other = $('duec' + j);
+    if (!other || other.disabled || other.checked) return;
+    other.checked = true;
+    paintRow(j);
+  });
+}
+
+function paintRow(i) {
+  var cb = $('duec' + i), row = $('dueRow' + i);
+  if (cb && row) row.classList.toggle('on', cb.checked);
 }
 
 function openWaive(i) {
@@ -4813,14 +5108,21 @@ function savePayment() {
     return Swal.fire(T('fee.nothing', 'Nothing selected'),
       T('fee.nothing2', 'Tick the months being paid, or waive a line.'), 'warning');
   }
+  var pin = val('fPin');
+  if (ST.pinNeeded && !/^\d{4}$/.test(pin)) {
+    return Swal.fire(T('fee.pin', 'Your counter PIN'),
+      T('fee.pinask', 'Type your four-digit PIN to take the money.'), 'warning');
+  }
   var payload = {
     id: ST.dues.id, mode: val('fMode'), collectedBy: collBy, approvedBy: collBy,
     remarks: val('fRemarks'), pay: p.pay, extras: p.extras, waivers: p.waivers,
-    custom: custom > 0 ? { type: customType, amount: custom } : null
+    custom: custom > 0 ? { type: customType, amount: custom } : null,
+    pin: pin
   };
   busy(T('fee.saving', 'Saving the payment…'));
   api('apiSavePayment', payload).then(function (res) {
     Swal.close();
+    if ($('fPin')) $('fPin').value = '';     /* never left on screen for the next person */
     printFeeReceipt(res);
     loadDashboard();
   }).catch(function (e) { Swal.close(); fail(e); });
