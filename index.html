@@ -23,6 +23,23 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyzuNYdA3TKqtyXg95BSShZVo
 </script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S.S.M.P.S. ERP</title>
+
+<!-- The school crest: in the browser tab, and on the home screen when
+     somebody saves a shortcut. The tab icon is written into the page itself
+     so it shows up wherever the page is served from; the home-screen icons
+     are real files next to it, because that is the only thing Android's
+     manifest and iOS will read. -->
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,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">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#101b2d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SSMPS">
+<meta name="application-name" content="SSMPS ERP">
+<meta name="mobile-web-app-capable" content="yes">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -3620,6 +3637,7 @@ window.addEventListener('DOMContentLoaded', function () {
 
 function bootUi(b) {
   ST.boot = b;
+  applyCrest(b.school && b.school.logo);
   $('verTag').textContent = b.version;
   $('loginTitle').textContent = b.school.name;
   $('brandName').textContent = b.school.name;
@@ -3640,6 +3658,63 @@ function resumeSession() {
 }
 
 /** Shown before login when no real password has been issued yet. */
+/* ===================================================== the school crest
+ *
+ * The logo lives in one cell of the spreadsheet — App_Settings, LOGO_URL —
+ * either as a web address or pasted in whole as a data: URI. Putting it
+ * there means the school changes its own crest by editing a cell, with no
+ * file to upload and nobody to ask.
+ *
+ * What that can and cannot reach:
+ *
+ *   the browser tab   — yes, set here the moment the app boots.
+ *   iPhone home screen — Safari reads apple-touch-icon off the live page
+ *                        when somebody taps Add to Home Screen, so this
+ *                        usually takes. A data: URI there is not something
+ *                        Apple document, so the file beside the page stays
+ *                        as the dependable answer.
+ *   Android home screen — Chrome reads manifest.json when the page loads and
+ *                        keeps what it read. Swapping it afterwards is worth
+ *                        doing and is not promised to work, so again the
+ *                        files beside the page are what actually carry it.
+ *
+ * In short: the cell drives the tab everywhere, and the files are what the
+ * phones are guaranteed to honour. Both come from the same crest.
+ */
+function applyCrest(logo) {
+  logo = String(logo || '').trim();
+  if (!logo) return;
+
+  var head = document.head;
+  var set = function (rel, href) {
+    var el = head.querySelector('link[rel="' + rel + '"]');
+    if (!el) { el = document.createElement('link'); el.rel = rel; head.appendChild(el); }
+    el.href = href;
+  };
+
+  set('icon', logo);
+  set('apple-touch-icon', logo);
+
+  /* Chrome wants a manifest it can fetch, so hand it one built here. If the
+     browser has already made up its mind this changes nothing, and nothing
+     breaks either. */
+  try {
+    var link = head.querySelector('link[rel="manifest"]');
+    if (!link || !window.URL || !window.Blob) return;
+    var name = (ST.boot && ST.boot.school && ST.boot.school.name) || 'School ERP';
+    var man = {
+      name: name, short_name: 'SSMPS',
+      start_url: './', scope: './', display: 'standalone',
+      background_color: '#ffffff', theme_color: '#101b2d',
+      icons: [{ src: logo, sizes: '192x192', type: 'image/png', purpose: 'any' },
+              { src: logo, sizes: '512x512', type: 'image/png', purpose: 'any' }]
+    };
+    var url = URL.createObjectURL(new Blob([JSON.stringify(man)], { type: 'application/manifest+json' }));
+    link.href = url;
+    window.__crestManifest = url;
+  } catch (e) { /* the files beside the page still carry it */ }
+}
+
 function showCredentialHint() {
   if ($('credHint')) return;
   $('roleTabs').insertAdjacentHTML('beforebegin',
