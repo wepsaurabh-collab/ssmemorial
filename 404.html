@@ -19,7 +19,7 @@
      device kisi purane script par atka hai woh apne aap isi par aa jayega.
      ====================================================================== -->
 <script>
-var API_URL = "https://script.google.com/macros/s/AKfycbwx1cknv9EfGN7rDrckVgFs4Zx3uek_dEV11XAYOrrFQKAwO2WclflqBnYBA-dwmTwGnA/exec";
+var API_URL = "https://script.google.com/macros/s/AKfycbwWPdiZj38vyA22g0KxG0vDSWtXKuEaut12YNAdaYus0pzmu04Q9-hQUPe-5TUBGB10/exec";
 </script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1482,9 +1482,10 @@ if (!/^(teacher|principal|admin|office|master)$/.test(window.START_ROLE)) {
               </div>
               <!-- shown only when a counter PIN has been set for this role -->
               <div class="field" id="fPinBox" hidden style="max-width:220px">
-                <label data-i18n="fee.pin">Your counter PIN</label>
+                <label data-i18n="fee.pin">Counter PIN</label>
                 <input id="fPin" type="password" inputmode="numeric" maxlength="4"
                        autocomplete="off" placeholder="••••" oninput="onlyDigits(this,4)">
+                <p class="hint" data-i18n="fee.pinwho">The receipt is made out to whoever this PIN belongs to — so the person taking the money types their own, whichever login is open.</p>
               </div>
               <div class="btn-row">
                 <button class="btn ok lg" style="flex:1" onclick="savePayment()" data-i18n="fee.takeprint">Take payment &amp; print</button>
@@ -2894,7 +2895,8 @@ var HI = {
   'pin.four': 'चार अंक',
   'pin.saved': 'PIN सेव हो गया',
   'pin.cleared': 'PIN हटा दिया',
-  'fee.pin': 'आपका काउंटर PIN',
+  'fee.pin': 'काउंटर PIN',
+  'fee.pinwho': 'रसीद उसी के नाम बनेगी जिसका यह PIN है — इसलिए पैसा लेने वाला अपना PIN डाले, login किसी का भी खुला हो।',
   'fee.pinask': 'पैसा लेने के लिए अपना चार अंकों का PIN डालिए।',
   /* taking the list away */
   'exp.btn': 'Export',
@@ -3918,6 +3920,9 @@ function startApp() {
   $('app').hidden = false;
   setVal('lpass', '');
   applyRoleToNav();
+  /* The fee page may be the first thing opened; it has to know by then
+     whether the counter asks for a PIN. */
+  loadCounterPins();
   fillSelects();
   $('todayChip').textContent = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   $('userChip').textContent = ST.teacher ? ST.teacher.name : roleName();
@@ -4009,7 +4014,11 @@ function loadCounterPins() {
   var card = $('pinCard');
   if (!card) return;
   apiQuiet('apiCounterPins').then(function (r) {
-    ST.pinNeeded = (r.roles || []).some(function (x) { return x.mine && x.set; });
+    /* Once anybody in the school holds a PIN, the counter asks for one —
+       whoever is signed in. Asking only when your own role had a PIN left
+       the director unable to type his on a principal's open login, and the
+       server refused the payment with no box on screen to fix it in. */
+    ST.pinNeeded = !!r.anySet;
     var box = $('fPinBox');
     if (box) box.hidden = !ST.pinNeeded;
 
