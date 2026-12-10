@@ -3,6 +3,25 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
+
+<!-- ======================================================================
+     APPS SCRIPT KA LINK  /  THE SCRIPT LINK
+     ----------------------------------------------------------------------
+     Sirf yahi ek line badalni hoti hai. Apps Script me:
+       Deploy  ->  Manage deployments  ->  Web app  ->  copy the /exec link
+     Yahan paste kar dijiye, save kijiye, bas.
+
+     Change only this one line. In Apps Script:
+       Deploy  ->  Manage deployments  ->  Web app  ->  copy the /exec link
+
+     Khaali chhod denge to app pehli baar har device par khud poochh lega.
+     Bhara hua hai to naya phone sirf link kholega aur chal jayega — aur jo
+     device kisi purane script par atka hai woh apne aap isi par aa jayega.
+     ====================================================================== -->
+<script>
+var API_URL = "https://script.google.com/macros/s/AKfycbyzuNYdA3TKqtyXg95BSShZVoVs5z-jtiZnnwi8j4iGUhN7oinACGR920k0CzY_y4bTbA/exec";
+</script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -792,8 +811,22 @@ code{background:#f1ece4;border-radius:8px;padding:3px 8px;font-size:12.5px;word-
    * remembered one stand — that is the first-run case, where it is all there
    * is.
    */
+  /**
+   * The link written into the page itself.
+   *
+   * API_URL sits at the top of index.html so the school can change it
+   * without going hunting through four hundred kilobytes of markup. A line
+   * left empty, or still holding example text, is somebody who has not
+   * filled it in yet, not a setting.
+   */
+  function baked_() {
+    var v = String((typeof API_URL !== 'undefined' && API_URL) || window.SSMPS_ENDPOINT || '').trim();
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(v)) return '';
+    return v;
+  }
+
   function endpoint() {
-    var baked = window.SSMPS_ENDPOINT || '';
+    var baked = baked_();
     var saved = '';
     try { saved = localStorage.getItem(KEY) || ''; } catch (e) {}
     if (!baked) return saved;
@@ -807,7 +840,12 @@ code{background:#f1ece4;border-radius:8px;padding:3px 8px;font-size:12.5px;word-
   function setEndpoint(url) {
     try { localStorage.setItem(KEY, url); } catch (e) {}
     window.SSMPS_ENDPOINT = url;
+    try { API_URL = url; } catch (e) {}
   }
+  /* The Settings screen asks this before offering to change anything: a page
+     with API_URL filled in decides for every device that opens it, so a
+     change made on one phone would not survive the next load. */
+  window.ssmpsPinned = baked_;
   window.ssmpsEndpoint = endpoint;
   window.ssmpsSetEndpoint = setEndpoint;
 
@@ -2133,8 +2171,9 @@ if (!/^(teacher|principal|admin|office|master)$/.test(window.START_ROLE)) {
           <div class="card-head"><div><h3 class="hic" data-ic="🔗" data-tone="slate" data-i18n="set.endpoint">Script link</h3>
             <p data-i18n="set.endpoint.sub">Which Apps Script deployment this page talks to</p></div></div>
           <div class="field"><input type="text" id="endpointNow" placeholder="https://script.google.com/macros/s/.../exec"></div>
+          <p class="hint" id="endpointPinned" hidden data-i18n="set.endpoint.pinned">This link is written into the page itself (API_URL, at the top of index.html), so it is the same on every device. To change it, edit that one line and upload the page again.</p>
           <div class="btn-row">
-            <button class="btn" onclick="saveEndpoint()" data-i18n="set.endpoint.save">Save the link</button>
+            <button class="btn" id="endpointSaveBtn" onclick="saveEndpoint()" data-i18n="set.endpoint.save">Save the link</button>
             <button class="btn ghost" onclick="testEndpoint()" data-i18n="set.endpoint.test">Test it</button>
           </div>
           <p class="hint" data-i18n="set.endpoint.hint">Change this after a new deployment creates a new web app URL. Stored on this device only.</p>
@@ -2774,6 +2813,7 @@ var HI = {
   'res.classteacher': 'कक्षा अध्यापक',
   'res.principal': 'प्रधानाचार्य',
   /* a child who has stopped coming */
+  'set.endpoint.pinned': 'यह link page के अंदर ही लिखा है (index.html में सबसे ऊपर API_URL), इसलिए हर device पर यही रहेगा। बदलना हो तो वही एक line बदलकर page दोबारा upload कीजिए।',
   'app.moved': 'यह device अब स्कूल की मौजूदा workbook पर कर दिया गया है।',
   'att.awayhead': 'बच्चे नहीं आ रहे हैं, पिछले',
   'att.awaydaysword': 'दिन या उससे ज़्यादा से',
@@ -5487,6 +5527,17 @@ function initEndpointCard() {
   if (!card) return;
   card.hidden = false;
   setVal('endpointNow', window.ssmpsEndpoint() || '');
+
+  /* When the link is written into the page itself, that is what every
+     device uses, and changing it here would last until the next reload.
+     Say so rather than offering a button that quietly does nothing. */
+  var pinned = typeof window.ssmpsPinned === 'function' ? window.ssmpsPinned() : '';
+  var note = $('endpointPinned');
+  if (note) note.hidden = !pinned;
+  var box = $('endpointNow');
+  if (box) box.readOnly = !!pinned;
+  var btn = $('endpointSaveBtn');
+  if (btn) btn.hidden = !!pinned;
 }
 
 function saveEndpoint() {
