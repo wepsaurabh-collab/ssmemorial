@@ -19,7 +19,7 @@
      device kisi purane script par atka hai woh apne aap isi par aa jayega.
      ====================================================================== -->
 <script>
-var API_URL = "https://script.google.com/macros/s/AKfycbyzuNYdA3TKqtyXg95BSShZVoVs5z-jtiZnnwi8j4iGUhN7oinACGR920k0CzY_y4bTbA/exec";
+var API_URL = "https://script.google.com/macros/s/AKfycbw5cRyRlhS2jDozRGP2nlI5xiVc96E86kVHKoA4cKp_1YtA9MsfQCcie3n8Q2Tlj6OCgg/exec";
 </script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -711,26 +711,44 @@ code{background:#f1ece4;border-radius:8px;padding:3px 8px;font-size:12.5px;word-
   padding:12px;gap:10px;justify-content:center;box-shadow:0 -4px 20px rgba(0,0,0,.15)}
 #printBar .btn{flex:1;max-width:180px}
 #pdfWrapper{width:280px;margin:0 auto;background:#fff;padding:4px}
+/* A till roll gives 280px and no more, so the type was kept small and the
+   office could not read it across a counter. It is bigger now, and the rows
+   are built so that growing it cannot break them:
+
+     - the label never wraps. "Name:" splitting into "Na" / "me:" was what
+       actually happened before, and it made a receipt look broken.
+     - the value takes what is left and wraps under itself, right-aligned,
+       so a long student name stays beside its own label instead of landing
+       on the next field's line.
+
+   Nothing on a slip is below 10.5px now; the document code used to print at
+   9px, which on thermal paper is a grey smudge. */
 .thermal{width:100%;padding:0 2mm;background:#fff !important;color:#000 !important;
-  font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:13px;line-height:1.42;
+  font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:14.5px;line-height:1.38;
   border-bottom:2px dashed #ccc;margin-bottom:18px;padding-bottom:14px}
 .thermal .rh{text-align:center;margin-bottom:7px}
-.thermal .rh h2{margin:0;font-size:15.5px;font-weight:900;line-height:1.18}
-.thermal .rh p{margin:2px 0;font-size:10.5px}
+.thermal .rh h2{margin:0;font-size:17.5px;font-weight:900;line-height:1.16}
+.thermal .rh p{margin:2px 0;font-size:11.5px;line-height:1.3}
 .thermal .rt{border-top:1px dashed #000;border-bottom:1px dashed #000;padding:4px 0;margin:6px 0;
-  font-weight:bold;font-size:13px;text-transform:uppercase;text-align:center}
+  font-weight:bold;font-size:14.5px;text-transform:uppercase;text-align:center;letter-spacing:.02em}
 .thermal .dv{border-bottom:1px dashed #000;margin:6px 0}
-.thermal .rw{display:flex;justify-content:space-between;margin-bottom:2px;gap:8px}
+.thermal .rw{display:flex;justify-content:space-between;margin-bottom:3px;gap:8px;
+  align-items:baseline}
+.thermal .rw > :first-child,.thermal .tot > :first-child,.thermal .sub > :first-child{
+  flex:0 0 auto;white-space:nowrap}
+.thermal .rw > :last-child,.thermal .tot > :last-child,.thermal .sub > :last-child{
+  flex:1 1 auto;min-width:0;text-align:right;overflow-wrap:anywhere}
 .thermal .bd{font-weight:bold}
-.thermal .tot{font-size:14px;font-weight:bold;border-top:2px solid #000;border-bottom:2px solid #000;
-  padding:4px 0;margin:6px 0;display:flex;justify-content:space-between}
-.thermal .sec{font-size:11px;font-weight:bold;margin-top:6px;text-decoration:underline}
-.thermal .sub{font-size:12px;padding-left:10px;display:flex;justify-content:space-between}
+.thermal .tot{font-size:16px;font-weight:bold;border-top:2px solid #000;border-bottom:2px solid #000;
+  padding:5px 0;margin:7px 0;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.thermal .sec{font-size:12.5px;font-weight:bold;margin-top:7px;text-decoration:underline}
+.thermal .sub{font-size:13.5px;padding-left:8px;display:flex;justify-content:space-between;
+  gap:6px;align-items:baseline;margin-bottom:2px}
 .thermal .qr{text-align:center;margin-top:9px}
 .thermal .qr img{width:108px;height:108px}
-.thermal .ft{text-align:center;margin-top:9px;font-size:11px;line-height:1.4}
+.thermal .ft{text-align:center;margin-top:9px;font-size:12px;line-height:1.38}
 .cut{height:14mm}
-.waivebox{border:1px dashed #000;padding:5px 6px;margin:6px 0;font-size:11.5px}
+.waivebox{border:1px dashed #000;padding:6px 7px;margin:7px 0;font-size:12.5px;line-height:1.35}
 
 @media print{
   body,html{background:#fff !important;margin:0 !important;padding:0 !important}
@@ -7414,14 +7432,14 @@ function downloadPdf(blob) {
 function head_(title) {
   var s = ST.boot.school;
   return '<div class="rh"><h2>' + esc(s.name) + '</h2><p>' + esc(s.address) +
-    (s.tagline ? '<br><span style="font-size:9.5px">' + esc(s.tagline) + '</span>' : '') +
+    (s.tagline ? '<br><span style="font-size:11.5px">' + esc(s.tagline) + '</span>' : '') +
     '</p><div class="rt">' + title + '</div></div>';
 }
 function foot_(doc, extra) {
   var s = ST.boot.school;
   return '<div class="ft">' + (extra || '') +
-    '<strong style="font-size:13px">Thank You!</strong><br>Contact: ' + esc(s.phone) +
-    (doc ? '<br><span style="font-size:9px;color:#555">(' + esc(doc) + ')</span>' : '') +
+    '<strong style="font-size:14px">Thank You!</strong><br>Contact: ' + esc(s.phone) +
+    (doc ? '<br><span style="font-size:11.5px;color:#444">(' + esc(doc) + ')</span>' : '') +
     '</div><div class="cut"></div>';
 }
 function rw_(a, b) { return '<div class="rw"><span>' + a + '</span><span class="bd">' + b + '</span></div>'; }
@@ -7430,9 +7448,9 @@ function qr_(amount) {
   if (!s.upi) return '';
   var data = 'upi://pay?pa=' + encodeURIComponent(s.upi) + '&pn=' + encodeURIComponent(s.upiName || 'SCHOOL') +
     '&am=' + amount + '&cu=INR';
-  return '<div class="qr"><span style="font-size:12px;font-weight:bold">Scan &amp; Pay Dues</span><br>' +
+  return '<div class="qr"><span style="font-size:13px;font-weight:bold">Scan &amp; Pay Dues</span><br>' +
     '<img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=' + encodeURIComponent(data) +
-    '"><br><span style="font-size:10px">UPI: ' + esc(s.upi) + '</span></div>';
+    '"><br><span style="font-size:11px">UPI: ' + esc(s.upi) + '</span></div>';
 }
 
 /* ------------------------------------------------------- admission */
@@ -7454,7 +7472,7 @@ function printAdmissionReceipt(r) {
     (r.concession ? '<div class="waivebox"><b>Concession:</b> ' + money(r.concession.amount) +
       ' per month<br>Reason: ' + esc(r.concession.reason) + '</div>' : '') +
     '<div class="dv"></div>' +
-    foot_(s.docs.admission, '<strong style="font-size:13px">Welcome to ' + esc(s.name) + '!</strong><br>') +
+    foot_(s.docs.admission, '<strong style="font-size:14px">Welcome to ' + esc(s.name) + '!</strong><br>') +
     '</div>';
   openPrint(html, '*' + s.name + '*\n*ADMISSION RECEIPT*\n\nStudent ID: ' + r.id + '\nName: ' + String(r.name).toUpperCase() +
     '\nClass: ' + r.class + '-' + r.section + '\nRoll: ' + r.roll);
@@ -7495,7 +7513,7 @@ function printFeeReceipt(r) {
     rw_('Class/Sec:', esc(r.student.cls) + ' / ' + esc(r.student.section)) +
     rw_('Roll No:', esc(r.student.roll || '-')) +
     '<div class="dv"></div>' +
-    (r.lines.length ? '<div style="font-size:12px;font-weight:bold">Amount Paid Breakdown:</div>' : '') +
+    (r.lines.length ? '<div style="font-size:13px;font-weight:bold">Amount Paid Breakdown:</div>' : '') +
     sec('School Fee:', groups.SCHOOL) + sec('Transport Fee:', groups.CAB) +
     sec('Extra Fee:', groups.EXTRA) + sec('Other:', groups.CUSTOM) +
     '<div class="tot"><span>TOTAL PAID:</span><span>' + money(r.paid) + '</span></div>' +
@@ -7527,7 +7545,7 @@ function printDuplicateReceipt(r) {
   };
   var d = r.duplicate;
   var html = '<div class="thermal">' +
-    '<div style="border:2px solid #000;text-align:center;font-weight:900;font-size:13px;padding:4px;margin-bottom:6px;letter-spacing:1px">' +
+    '<div style="border:2px solid #000;text-align:center;font-weight:900;font-size:14px;padding:5px;margin-bottom:6px;letter-spacing:1px">' +
       'DUPLICATE COPY — ' + esc(d.copyNo === 1 ? 'COPY 1' : 'COPY ' + d.copyNo) + '</div>' +
     head_('FEE RECEIPT') +
     rw_('Original Date:', esc(r.date)) + rw_('Receipt No:', '#' + esc(r.receiptNo)) +
@@ -7537,7 +7555,7 @@ function printDuplicateReceipt(r) {
     rw_('Name:', esc(String(r.student.name).toUpperCase())) +
     rw_('Class/Sec:', esc(r.student.cls) + ' / ' + esc(r.student.section)) +
     '<div class="dv"></div>' +
-    (r.lines.length ? '<div style="font-size:12px;font-weight:bold">Amount Paid Breakdown:</div>' : '') +
+    (r.lines.length ? '<div style="font-size:13px;font-weight:bold">Amount Paid Breakdown:</div>' : '') +
     sec('School Fee:', groups.SCHOOL) + sec('Transport Fee:', groups.CAB) +
     sec('Extra Fee:', groups.EXTRA) + sec('Other:', groups.CUSTOM) +
     (r.legacy ? '<div style="font-size:10.5px;padding-left:10px">(breakdown purane record se)</div>' : '') +
@@ -7553,7 +7571,7 @@ function printDuplicateReceipt(r) {
       'Reason: ' + esc(d.remarks) + '</div>' +
     foot_(s.docs.fee,
       'Original collected by: <b>' + esc(r.collectedBy) + '</b><br>' +
-      '<span style="font-size:10px">' +
+      '<span style="font-size:11.5px">' +
       T('pr.dupnote', 'This is a duplicate copy. No payment was taken again.') + '</span><br>');
   html += '</div>';
 
@@ -7581,7 +7599,7 @@ function printConcessionSlip(r) {
     '<div class="tot"><span>TOTAL WAIVED:</span><span>' + money(r.total) + '</span></div>' +
     rw_('Balance Due:', money(r.balance)) +
     rw_('Approved By:', esc(r.approvedBy)) +
-    foot_(ST.boot.school.docs.fee, '<span style="font-size:10px">' +
+    foot_(ST.boot.school.docs.fee, '<span style="font-size:11.5px">' +
       T('pr.notreceipt', 'This is not a payment receipt.') + '</span><br>') +
     '</div>';
   openPrint(html, '*' + s.name + '*\n*FEE CONCESSION*\n\nStudent: ' + r.student.name +
@@ -7618,7 +7636,7 @@ function printExpenseVoucher(r) {
     rw_('Category:', esc(r.category)) + (r.sub ? rw_('Sub Head:', esc(r.sub)) : '') +
     (r.payeeName ? rw_('Paid To:', esc(r.payeeName)) : '') +
     rw_('Mode:', esc(r.mode)) +
-    (r.description ? '<div style="font-size:11.5px;margin-top:5px">' + esc(r.description) + '</div>' : '') +
+    (r.description ? '<div style="font-size:13px;margin-top:5px">' + esc(r.description) + '</div>' : '') +
     '<div class="tot"><span>AMOUNT:</span><span>' + money(r.amount) + '</span></div>' +
     rw_('Paid By:', esc(r.paidBy || '-')) +
     '<div style="margin-top:22px;display:flex;justify-content:space-between;font-size:11px">' +
