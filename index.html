@@ -19,7 +19,7 @@
      device kisi purane script par atka hai woh apne aap isi par aa jayega.
      ====================================================================== -->
 <script>
-var API_URL = "https://script.google.com/macros/s/AKfycbwzLIqSV4YVExDULKz5bx11PhTFD7KNukX0HeY1HjS07wcLT9wayFvsQ7G5bm_fwDMzRA/exec";
+var API_URL = "https://script.google.com/macros/s/AKfycbxeGlc4O9zhjrkYzMCriLTNrlBVVpawu5tT0hfTmBqxDTHpm3Luaumx6qbxI68DubhuHA/exec";
 </script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -367,6 +367,7 @@ table.tbl td.nowrap,table.tbl th.nowrap{white-space:nowrap}
 .tag.cab{background:var(--ok-soft);color:var(--ok)}
 .tag.sch{background:#f1ece4;color:var(--ink-2)}
 .tag.gold{background:var(--gold-soft);color:var(--warn)}
+.tag.hold{background:var(--plum-soft);color:var(--plum)}
 
 .totalbar{display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:var(--r-sm);
   background:linear-gradient(145deg,#16233a,#101b2d);color:#fff;margin:16px 0;flex-wrap:wrap;min-width:0}
@@ -791,7 +792,17 @@ code{background:#f1ece4;border-radius:8px;padding:3px 8px;font-size:12.5px;word-
 .thermal .sub{font-size:13.5px;padding-left:8px;display:flex;justify-content:space-between;
   gap:6px;align-items:baseline;margin-bottom:2px}
 .thermal .qr{text-align:center;margin-top:9px}
-.thermal .qr img{width:108px;height:108px}
+.thermal .qr .qrh{display:block;font-size:13px;font-weight:800;margin-bottom:3px}
+.thermal .qr .qrid{display:block;font-size:11.5px;margin-top:2px;word-break:break-all}
+/* The QR is an inline SVG now, so it is sized here rather than by the
+   picture that came back from a server. 32mm is the smallest a cheap phone
+   camera reads reliably off thermal paper. */
+.thermal .qrbox{width:32mm;height:32mm;margin:0 auto}
+.thermal .qrbox svg{width:100%;height:100%;display:block}
+/* The crest sits above the school name on every slip. Capped by height so
+   a wide logo and a tall one both leave the name where it belongs. */
+.thermal .rh .crest{display:block;margin:0 auto 3px;max-height:14mm;max-width:46mm;
+  height:auto;width:auto;object-fit:contain}
 .thermal .ft{text-align:center;margin-top:9px;font-size:12px;line-height:1.38}
 .cut{height:14mm}
 .waivebox{border:1px dashed #000;padding:6px 7px;margin:7px 0;font-size:12.5px;line-height:1.35}
@@ -849,6 +860,48 @@ code{background:#f1ece4;border-radius:8px;padding:3px 8px;font-size:12.5px;word-
   .card{padding:17px 15px}
   .cb-row,.cb-head,.cb-foot,.cb-close{padding-left:14px;padding-right:14px}
 }
+/* ================================================ staff attendance
+   The day grid is read at a glance and never counted, so the cells are
+   small squares and the colour carries the meaning; the number inside is
+   only there so a person can point at a date and say "that one". */
+.attnow{margin-top:4px}
+.attrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;
+  padding:13px 15px;border-radius:var(--r-sm);background:var(--ok-soft);
+  border:1px solid rgba(14,122,69,.18)}
+.attrow.late{background:var(--warn-soft);border-color:rgba(178,106,8,.22)}
+.attrow.none{background:var(--line-2);border-color:var(--line);color:var(--ink-2)}
+.attrow span{font-size:12.5px;color:var(--ink-2);font-weight:600}
+.attrow b{font-size:16px;font-variant-numeric:tabular-nums}
+.attrow small{font-size:11.5px;color:var(--ink-3)}
+
+.mstats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}
+.mstat{text-align:center;padding:11px 4px;border-radius:var(--r-xs);
+  background:var(--paper);border:1px solid var(--line)}
+.mstat b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.mstat span{display:block;font-size:10.5px;color:var(--ink-3);font-weight:650;line-height:1.3}
+.mstat.ok b{color:var(--ok)} .mstat.warn b{color:var(--warn)} .mstat.bad b{color:var(--bad)}
+@media(max-width:560px){.mstats{grid-template-columns:repeat(3,1fr)}}
+
+.daygrid{display:flex;flex-wrap:wrap;gap:4px}
+.dcell{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;
+  justify-content:center;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;
+  border:1px solid var(--line);background:#fff;color:var(--ink-3)}
+.dcell.dP{background:var(--ok-soft);color:var(--ok);border-color:rgba(14,122,69,.25)}
+.dcell.dL{background:var(--warn-soft);color:var(--warn);border-color:rgba(178,106,8,.3)}
+.dcell.dH{background:var(--brand-soft);color:var(--brand);border-color:rgba(27,79,143,.25)}
+.dcell.dA{background:var(--bad-soft);color:var(--bad);border-color:rgba(192,53,47,.28)}
+.dcell.sun{background:var(--line-2);color:var(--ink-3);border-style:dashed}
+.dcell.blank{background:#fff;border-style:dashed}
+
+.dnone{font-size:12.5px;color:var(--ink-3)}
+.sblock{padding:14px 0;border-bottom:1px solid var(--line-2)}
+.sblock:last-of-type{border-bottom:0}
+.sblock-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.sblock-who{flex:1;min-width:0}
+.sblock-who b{display:block;font-size:15px;line-height:1.3}
+.sblock-who span{display:block;font-size:11.5px;color:var(--ink-3);font-weight:600}
+.sblock .mstats{margin-top:0;margin-bottom:10px}
+
 </style>
 <script>
 /* =====================================================================
@@ -1196,6 +1249,25 @@ if (!/^(teacher|principal|admin|office|master)$/.test(window.START_ROLE)) {
           </div>
         </div>
         <div id="tdNote"></div>
+
+        <!-- ---------------------------------- the teacher's own register -->
+        <div class="card" id="myAttCard" style="margin-bottom:16px">
+          <div class="card-head"><div><h3 class="hic" data-i18n="matt.title" data-ic="🕘" data-tone="green">Your attendance</h3>
+            <p id="myAttDate">—</p></div>
+            <div class="spacer"></div>
+            <div class="qs-total"><span id="myAttState">—</span></div></div>
+          <div id="myAttToday" class="attnow"><div class="empty" data-i18n="c.loading">Loading…</div></div>
+          <div class="btn-row" style="margin-top:12px">
+            <button class="btn lg" style="flex:1" id="myInBtn" onclick="markMe('IN')" data-i18n="matt.in">I have arrived</button>
+            <button class="btn ghost lg" style="flex:1" id="myOutBtn" onclick="markMe('OUT')" data-i18n="matt.out">I am leaving</button>
+          </div>
+          <div class="mstats" id="myAttStats"></div>
+          <details class="fold" style="margin-top:12px">
+            <summary><span>📅</span><span data-i18n="matt.mydays">My days this month</span></summary>
+            <div class="fold-body"><div id="myAttDays" class="daygrid"></div></div>
+          </details>
+        </div>
+
         <div id="tdClasses" class="classgrid"><div class="empty" data-i18n="c.loading">Loading…</div></div>
 
         <!-- The teacher's one job is the roll call above. Everything else is
@@ -1736,6 +1808,34 @@ if (!/^(teacher|principal|admin|office|master)$/.test(window.START_ROLE)) {
             </div>
           </div>
         </div>
+
+        <!-- ------------------------------------------------ hold -->
+        <div class="card" id="holdCard" style="margin-top:16px">
+          <div class="card-head"><div><h3 class="hic" data-i18n="hold.title" data-ic="⏸️" data-tone="amber">Who is still coming?</h3>
+            <p data-i18n="hold.sub">Tick the children still attending. Everyone else goes on hold — no fee is raised for them from next month and they drop out of every count, until the day they come back.</p></div></div>
+          <div class="grid g2">
+            <div class="field"><label data-i18n="c.class">Class</label><select id="hCls" class="cls-opt" onchange="loadHoldList()"></select></div>
+            <div class="field"><label data-i18n="c.section">Section</label><select id="hSec" class="sec-opt" onchange="loadHoldList()"></select></div>
+          </div>
+          <div class="banner info"><label style="margin:0;display:flex;align-items:center;gap:9px;font-size:13.5px">
+            <input type="checkbox" id="hAll" style="width:20px;height:20px" onchange="toggleAll('holdList',this.checked)">
+            <span data-i18n="hold.allstill">Everyone in this class is still coming</span></label></div>
+          <div class="list" id="holdList"><div class="empty" data-i18n="msg.pickclass">Pick a class first</div></div>
+          <div class="btn-row" style="margin-top:14px">
+            <button class="btn lg" style="flex:1" onclick="holdRest()" data-i18n="hold.rest">Keep the ticked — hold the rest</button>
+            <button class="btn ghost lg" onclick="holdTicked()" data-i18n="hold.ticked">Hold only the ticked</button>
+          </div>
+        </div>
+
+        <!-- ------------------------------------------- held list -->
+        <div class="card" id="heldCard" style="margin-top:16px">
+          <div class="card-head"><div><h3 class="hic" data-i18n="held.title" data-ic="🗂️" data-tone="grey">On hold and left</h3>
+            <p data-i18n="held.sub">Nobody here is being billed. Tap a name to bring the child back and settle the old fee at the same moment.</p></div>
+            <div class="spacer"></div>
+            <button class="btn sm ghost" onclick="loadHeld()" data-i18n="c.refresh">Refresh</button></div>
+          <div class="field"><input id="heldSearch" placeholder="🔍 Search by name or roll" data-i18n-ph="c.search" oninput="filterList('heldList',this.value)"></div>
+          <div class="list" id="heldList"><div class="empty" data-i18n="c.loading">Loading…</div></div>
+        </div>
       </section>
 
       <!-- --------------------------------------------------- I-CARD -->
@@ -1763,6 +1863,16 @@ if (!/^(teacher|principal|admin|office|master)$/.test(window.START_ROLE)) {
 
       <!-- -------------------------------------------- STAFF & SALARY -->
       <section id="pg-staff" class="page">
+        <!-- ------------------------------- the staff attendance register -->
+        <div class="card" id="staffRegCard">
+          <div class="card-head"><div><h3 class="hic" data-i18n="sreg.title" data-ic="🗓️" data-tone="green">Staff attendance register</h3>
+            <p data-i18n="sreg.sub">What each teacher's month looks like. They mark their own arrival; you fill in a leave or an absence they could not.</p></div>
+            <div class="spacer"></div>
+            <input type="month" id="sregMonth" onchange="loadStaffRegister()" style="max-width:170px">
+          </div>
+          <div id="staffRegBody"><div class="empty" data-i18n="c.loading">Loading…</div></div>
+        </div>
+
         <div class="card" id="assignCard">
           <div class="card-head"><div><h3 class="hic" data-i18n="staff.assign" data-ic="👨‍🏫" data-tone="blue">Who teaches which class</h3>
             <p data-i18n="staff.assignhint">Tap a class to give it to a teacher. It saves the moment you tap.</p></div>
@@ -2952,6 +3062,79 @@ var HI = {
   'qs.ph': 'किस चीज़ का? जैसे बस का डीज़ल',
   'qs.hint': 'यह Expenses में "सामान्य" के नीचे चला जाता है। category, payee या बिल नंबर चाहिए तो Expenses खोलकर पूरा फ़ॉर्म भरिए।',
   'staff.listhead': 'स्टाफ़',
+
+  /* ---------------------------------------- bachche jo aana band kar gaye */
+  'hold.title': 'अभी कौन-कौन आ रहा है?',
+  'hold.sub': 'जो बच्चे अभी भी आ रहे हैं उन पर टिक करें। बाकी सब hold पर चले जाएँगे — अगले महीने से उनकी fee नहीं बनेगी और वे हर गिनती से बाहर हो जाएँगे, जब तक वापस न आएँ।',
+  'hold.allstill': 'इस class के सारे बच्चे अभी भी आ रहे हैं',
+  'hold.rest': 'टिक किए हुए रखें — बाकी hold करें',
+  'hold.ticked': 'सिर्फ़ टिक किए हुओं को hold करें',
+  'hold.confirm': 'क्या',
+  'hold.confirm2': 'बच्चों को hold पर डालें?',
+  'hold.what': 'अगले महीने से इनकी कोई fee नहीं बनेगी। ये dues list, defaulter list और हर गिनती से बाहर हो जाएँगे, और जो fee पहले से बाकी है वो जस की तस रहेगी जब तक कोई फ़ैसला न ले।',
+  'hold.whyph': 'जैसे: school chhod kar gaon chale gaye, December se nahi aa rahe',
+  'hold.go': 'Hold पर डालें',
+  'hold.whyneed': 'कृपया कारण लिखें।',
+  'hold.done': 'हो गया',
+  'hold.cleared': 'महीने की आगे की fee ledger से हटा दी गई।',
+  'hold.pick': 'जिन बच्चों को hold करना है उन पर टिक करें।',
+  'hold.onlyticked': 'सिर्फ़ टिक किए हुए बच्चे hold होंगे। बाकी सब roll पर बने रहेंगे।',
+  'hold.tickstaying': 'जो बच्चे अभी भी आ रहे हैं उन पर टिक करें। किसी पर टिक न करने से पूरी class hold हो जाएगी।',
+  'hold.nonetohold': 'किसी को hold नहीं करना है',
+  'hold.alltickedmsg': 'इस list के सारे बच्चे टिक हैं, तो hold करने के लिए कोई बचा ही नहीं।',
+  'hold.staying': 'टिक — अभी भी आ रहे हैं',
+  'hold.going': 'टिक नहीं — hold पर जाएँगे',
+  'li.hold': 'Hold पर',
+
+  'held.title': 'Hold पर और छोड़ चुके',
+  'held.sub': 'यहाँ किसी की fee नहीं बन रही। नाम पर tap करें — बच्चा वापस आएगा और पुरानी fee का फ़ैसला उसी वक़्त हो जाएगा।',
+  'held.none': 'कोई hold पर नहीं है। किताब पर जितने बच्चे हैं, सबकी fee बन रही है।',
+  'held.since': 'से',
+  'held.back': 'वापस लाएँ',
+
+  /* ------------------------------------------------- shikshak upasthiti */
+  'att.P': 'उपस्थित', 'att.A': 'अनुपस्थित', 'att.L': 'देर से', 'att.H': 'छुट्टी',
+  'matt.title': 'आपकी उपस्थिति',
+  'matt.in': 'मैं आ गया/गई',
+  'matt.out': 'मैं जा रहा/रही हूँ',
+  'matt.inat': 'आए',
+  'matt.outat': 'गए',
+  'matt.notyet': 'अभी नहीं लगी',
+  'matt.inschool': 'school में',
+  'matt.nothing': 'आपने आज अपनी उपस्थिति नहीं लगाई है।',
+  'matt.cut': 'School का समय है',
+  'matt.arrival': 'आए',
+  'matt.departure': 'गए',
+  'matt.late': 'के बाद',
+  'matt.worked': 'School के दिन',
+  'matt.blank': 'नहीं लगी',
+  'matt.mydays': 'इस महीने मेरे दिन',
+  'matt.nodays': 'इस महीने अभी कुछ नहीं',
+  'matt.sunday': 'रविवार',
+  'matt.askin': 'अभी आपकी आमद लगा दें?',
+  'matt.askout': 'अभी आपका जाना लगा दें?',
+  'matt.clock': 'समय school की घड़ी से लिया जाता है, इस phone से नहीं।',
+
+  'sreg.title': 'शिक्षक उपस्थिति पंजी',
+  'sreg.sub': 'हर शिक्षक का महीना कैसा रहा। वे अपनी आमद ख़ुद लगाते हैं; छुट्टी या ग़ैरहाज़िरी जो वे नहीं लगा सके, वो आप भरते हैं।',
+  'sreg.days': 'महीना',
+  'sreg.mark': 'दिन भरें —',
+  'sreg.nostaff': 'किताब पर कोई active staff नहीं है',
+  'sreg.legend': 'हरा = उपस्थित, पीला = देर से, नीला = छुट्टी, लाल = अनुपस्थित, खाली = उस दिन किसी ने कुछ नहीं लगाया।',
+  'sreg.status': 'क्या दर्ज करना है',
+  'sreg.remph': 'जैसे: medical leave, phone par bataya',
+  'sreg.needdate': 'तारीख़ चुनें।',
+
+  'pr.scanpay': 'Scan करके Pay करें',
+
+  /* -------------------------------------------------------- naye errors */
+  'err.holdwhy': 'लिखें कि इन बच्चों को hold पर क्यों डाला जा रहा है',
+  'err.noclass': 'पहले class चुनें',
+  'err.holdall': 'किसी पर टिक नहीं है, इससे पूरी class hold हो जाएगी। जो बच्चे अभी भी आ रहे हैं उन पर टिक करें।',
+  'err.attdone': 'आज की आपकी उपस्थिति पहले ही लग चुकी है',
+  'err.notin': 'पहले अपनी आमद लगाएँ',
+  'err.badtime': 'यह समय ठीक नहीं लग रहा — HH:MM लिखें',
+  'err.notteacher': 'यह सिर्फ़ उन staff के लिए है जो PIN से login करते हैं',
   'nav.staffonly': 'स्टाफ़ और PIN',
   'nav.staffonly.c': 'स्टाफ़ के record और teacher PIN',
   'qs.nolist': 'आज की सूची नहीं आ पाई — लिखना फिर भी चलेगा।',
@@ -3318,7 +3501,14 @@ var ERR = {
   REQUEST_NOT_FOUND:   ['That request was not found', ''],
   ALREADY_DECIDED:     ['This request has already been decided', ''],
   STUDENT_NOT_FOUND:   ['Student not found', ''],
-  BAD_DECISION:        ['That decision is not valid', '']
+  BAD_DECISION:        ['That decision is not valid', ''],
+  NO_HOLD_REASON:      ['Write why these students are being put on hold', 'err.holdwhy'],
+  NO_CLASS:            ['Choose a class first', 'err.noclass'],
+  HOLD_WHOLE_CLASS:    ['Nobody is ticked, so this would put the entire class on hold. Tick the children who are still coming.', 'err.holdall'],
+  ALREADY_MARKED:      ['Your attendance for today is already marked', 'err.attdone'],
+  NOT_ARRIVED:         ['Mark your arrival first', 'err.notin'],
+  BAD_TIME:            ['That time does not look right — use HH:MM', 'err.badtime'],
+  NOT_A_TEACHER:       ['This is only for staff who sign in with a PIN', 'err.notteacher']
 };
 
 function T(key, english) {
@@ -3364,6 +3554,426 @@ function applyLang() {
     var saved = localStorage.getItem('ssmps_lang');
     if (saved === 'hi') LANG = 'hi';
   } catch (e) {}
+})();
+</script>
+<!-- Qr -->
+<script>
+/* ===================================================================
+   A QR code, drawn here
+   ===================================================================
+ *
+ * The receipt used to fetch its QR from a public image service. That meant
+ * the one thing a parent is asked to scan only appeared if the counter had
+ * internet at that second, and it put the school's UPI id into somebody
+ * else's server log on every single receipt. Neither is acceptable for a
+ * piece of paper that is handed over with money.
+ *
+ * So the code is encoded here, in the page, and rendered as an SVG the
+ * printer draws like any other shape. No network, no third party, and it
+ * prints black on white on a thermal roll.
+ *
+ * Scope is deliberately narrow: byte mode, error-correction level M, and
+ * versions 1 to 10 — a UPI string is about 60 to 100 characters, which is
+ * well inside version 5. Anything longer than version 10 holds returns
+ * nothing rather than drawing a code that will not scan.
+ */
+(function () {
+  'use strict';
+
+  /* ---- Galois field arithmetic over GF(256), the Reed-Solomon field ---- */
+  var EXP = new Array(512), LOG = new Array(256);
+  (function () {
+    var x = 1;
+    for (var i = 0; i < 255; i++) {
+      EXP[i] = x; LOG[x] = i;
+      x <<= 1;
+      if (x & 0x100) x ^= 0x11d;           /* the QR primitive polynomial */
+    }
+    for (var j = 255; j < 512; j++) EXP[j] = EXP[j - 255];
+  })();
+  function gmul(a, b) { return (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]]; }
+
+  /** The generator polynomial for `n` error-correction codewords. */
+  function rsPoly(n) {
+    var poly = [1];
+    for (var i = 0; i < n; i++) {
+      var next = poly.concat([0]);
+      for (var j = 0; j < poly.length; j++) {
+        next[j + 1] ^= gmul(poly[j], EXP[i]);
+      }
+      poly = next;
+    }
+    return poly;
+  }
+
+  function rsEncode(data, ecLen) {
+    var gen = rsPoly(ecLen);
+    var res = new Array(ecLen);
+    for (var i = 0; i < ecLen; i++) res[i] = 0;
+    for (var k = 0; k < data.length; k++) {
+      var factor = data[k] ^ res[0];
+      res.shift(); res.push(0);
+      if (factor !== 0) {
+        for (var j = 0; j < ecLen; j++) res[j] ^= gmul(gen[j + 1], factor);
+      }
+    }
+    return res;
+  }
+
+  /* ---- Capacity tables, level M, versions 1..10 ----
+     Each row: total codewords, EC codewords per block, [group1 blocks,
+     group2 blocks]. Group 2 blocks hold one more data codeword than
+     group 1, which is how the standard balances a version that does not
+     divide evenly. */
+  var VERSIONS = {
+    1:  { total: 26,  ecPerBlock: 10, g1: 1, g2: 0 },
+    2:  { total: 44,  ecPerBlock: 16, g1: 1, g2: 0 },
+    3:  { total: 70,  ecPerBlock: 26, g1: 1, g2: 0 },
+    4:  { total: 100, ecPerBlock: 18, g1: 2, g2: 0 },
+    5:  { total: 134, ecPerBlock: 24, g1: 2, g2: 0 },
+    6:  { total: 172, ecPerBlock: 16, g1: 4, g2: 0 },
+    7:  { total: 196, ecPerBlock: 18, g1: 4, g2: 0 },
+    8:  { total: 242, ecPerBlock: 22, g1: 2, g2: 2 },
+    9:  { total: 292, ecPerBlock: 22, g1: 3, g2: 2 },
+    10: { total: 346, ecPerBlock: 26, g1: 4, g2: 1 }
+  };
+  /* Where the alignment patterns sit, per version. */
+  var ALIGN = {
+    1: [], 2: [6, 18], 3: [6, 22], 4: [6, 26], 5: [6, 30],
+    6: [6, 34], 7: [6, 22, 38], 8: [6, 24, 42], 9: [6, 26, 46], 10: [6, 28, 50]
+  };
+
+  function blocksOf(v) {
+    var info = VERSIONS[v];
+    var nBlocks = info.g1 + info.g2;
+    var ecTotal = info.ecPerBlock * nBlocks;
+    var dataTotal = info.total - ecTotal;
+    var base = Math.floor(dataTotal / nBlocks);
+    var extra = dataTotal % nBlocks;
+    var sizes = [];
+    for (var i = 0; i < nBlocks; i++) sizes.push(base + (i >= nBlocks - extra ? 1 : 0));
+    return { sizes: sizes, ecPerBlock: info.ecPerBlock, dataTotal: dataTotal, total: info.total };
+  }
+
+  /** UTF-8 bytes, so a rupee sign or a Hindi name survives the trip. */
+  function utf8(str) {
+    var out = [], s = unescape(encodeURIComponent(String(str)));
+    for (var i = 0; i < s.length; i++) out.push(s.charCodeAt(i) & 0xff);
+    return out;
+  }
+
+  function smallestVersion(byteLen) {
+    for (var v = 1; v <= 10; v++) {
+      var b = blocksOf(v);
+      var lenBits = v < 10 ? 8 : 16;         /* byte-mode count field */
+      var needBits = 4 + lenBits + byteLen * 8;
+      if (needBits <= b.dataTotal * 8) return v;
+    }
+    return 0;
+  }
+
+  /* ---- the bit stream ---- */
+  function bitStream(bytes, version) {
+    var b = blocksOf(version);
+    var bits = [];
+    var push = function (value, len) {
+      for (var i = len - 1; i >= 0; i--) bits.push((value >> i) & 1);
+    };
+    push(4, 4);                               /* mode: byte */
+    push(bytes.length, version < 10 ? 8 : 16);
+    for (var i = 0; i < bytes.length; i++) push(bytes[i], 8);
+
+    var capacity = b.dataTotal * 8;
+    var terminator = Math.min(4, capacity - bits.length);
+    push(0, terminator);
+    while (bits.length % 8 !== 0) bits.push(0);
+
+    var data = [];
+    for (var k = 0; k < bits.length; k += 8) {
+      var byte = 0;
+      for (var j = 0; j < 8; j++) byte = (byte << 1) | bits[k + j];
+      data.push(byte);
+    }
+    var pad = [0xec, 0x11], p = 0;
+    while (data.length < b.dataTotal) data.push(pad[p++ % 2]);
+    return data;
+  }
+
+  /** Interleave the data and EC blocks the way the standard lays them out. */
+  function codewords(data, version) {
+    var b = blocksOf(version);
+    var dataBlocks = [], ecBlocks = [], at = 0;
+    b.sizes.forEach(function (size) {
+      var block = data.slice(at, at + size);
+      at += size;
+      dataBlocks.push(block);
+      ecBlocks.push(rsEncode(block, b.ecPerBlock));
+    });
+    var out = [], i, j;
+    var longest = Math.max.apply(null, b.sizes);
+    for (i = 0; i < longest; i++) {
+      for (j = 0; j < dataBlocks.length; j++) {
+        if (i < dataBlocks[j].length) out.push(dataBlocks[j][i]);
+      }
+    }
+    for (i = 0; i < b.ecPerBlock; i++) {
+      for (j = 0; j < ecBlocks.length; j++) out.push(ecBlocks[j][i]);
+    }
+    return out;
+  }
+
+  /* ---- the matrix ---- */
+  function newMatrix(size) {
+    var m = [];
+    for (var i = 0; i < size; i++) {
+      m.push([]);
+      for (var j = 0; j < size; j++) m[i].push(null);   /* null = free */
+    }
+    return m;
+  }
+
+  function placeFinder(m, row, col) {
+    for (var r = -1; r <= 7; r++) {
+      for (var c = -1; c <= 7; c++) {
+        var rr = row + r, cc = col + c;
+        if (rr < 0 || cc < 0 || rr >= m.length || cc >= m.length) continue;
+        var on = (r >= 0 && r <= 6 && (c === 0 || c === 6)) ||
+                 (c >= 0 && c <= 6 && (r === 0 || r === 6)) ||
+                 (r >= 2 && r <= 4 && c >= 2 && c <= 4);
+        m[rr][cc] = on ? 1 : 0;
+      }
+    }
+  }
+
+  function placeAlignment(m, version) {
+    var pos = ALIGN[version];
+    for (var a = 0; a < pos.length; a++) {
+      for (var b = 0; b < pos.length; b++) {
+        var row = pos[a], col = pos[b];
+        if (m[row][col] !== null) continue;        /* clashes with a finder */
+        for (var r = -2; r <= 2; r++) {
+          for (var c = -2; c <= 2; c++) {
+            var on = Math.max(Math.abs(r), Math.abs(c)) !== 1;
+            m[row + r][col + c] = on ? 1 : 0;
+          }
+        }
+      }
+    }
+  }
+
+  function placeTiming(m) {
+    for (var i = 8; i < m.length - 8; i++) {
+      var on = i % 2 === 0 ? 1 : 0;
+      if (m[6][i] === null) m[6][i] = on;
+      if (m[i][6] === null) m[i][6] = on;
+    }
+  }
+
+  /** The 15 format bits, twice, with their own BCH code. */
+  function formatBits(mask) {
+    var data = (0x00 << 3) | mask;              /* 0b00 = level M */
+    var value = data << 10;
+    for (var i = 4; i >= 0; i--) {
+      if (value & (1 << (i + 10))) value ^= 0x537 << i;
+    }
+    return ((data << 10) | value) ^ 0x5412;
+  }
+
+  /**
+   * The 15 format bits go down twice, in two L shapes.
+   *
+   * The counts here are the whole thing: seven cells up the bottom-left
+   * column carry bits 0..6, eight cells along the right of row 8 carry
+   * bits 7..14, and the module between them is always dark and belongs to
+   * neither copy. Writing bit 7 into that dark module — an easy off-by-one
+   * — leaves a picture that looks like a QR code and scans as nothing.
+   */
+  function placeFormat(m, mask) {
+    var bits = formatBits(mask), size = m.length;
+    var bit = function (i) { return (bits >> i) & 1; };
+
+    /* First copy: bits 0..8 run DOWN column 8, then 9..14 run LEFT along
+       row 8. Every published table for this is written as (x, y) — column
+       first — and reading it as (row, column) produces a code that is
+       structurally perfect and completely unscannable. */
+    for (var i = 0; i <= 5; i++) m[i][8] = bit(i);
+    m[7][8] = bit(6);
+    m[8][8] = bit(7);
+    m[8][7] = bit(8);
+    for (var j = 9; j <= 14; j++) m[8][14 - j] = bit(j);
+
+    /* Second copy: bits 0..7 along row 8 from the right edge, then 8..14
+       up column 8 from the bottom edge. */
+    for (var k = 0; k <= 7; k++) m[8][size - 1 - k] = bit(k);
+    for (var n = 8; n <= 14; n++) m[size - 15 + n][8] = bit(n);
+    m[size - 8][8] = 1;                         /* the always-dark module */
+  }
+
+  /**
+   * From version 7 up, the version number itself is written into the code
+   * twice, with its own BCH check. Leave it out and a scanner that has
+   * worked out the size from the finders still refuses the code.
+   */
+  function placeVersion(m, version) {
+    if (version < 7) return;
+    var value = version << 12;
+    for (var i = 5; i >= 0; i--) {
+      if (value & (1 << (i + 12))) value ^= 0x1f25 << i;
+    }
+    var bits = (version << 12) | value;
+    var size = m.length;
+    for (var b = 0; b < 18; b++) {
+      var on = (bits >> b) & 1;
+      var r = Math.floor(b / 3), c = b % 3;
+      m[size - 11 + c][r] = on;                 /* bottom left  */
+      m[r][size - 11 + c] = on;                 /* top right    */
+    }
+  }
+
+  function maskFn(mask, r, c) {
+    switch (mask) {
+      case 0: return (r + c) % 2 === 0;
+      case 1: return r % 2 === 0;
+      case 2: return c % 3 === 0;
+      case 3: return (r + c) % 3 === 0;
+      case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+      case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
+      case 6: return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+      default: return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+    }
+  }
+
+  function placeData(m, words, mask) {
+    var size = m.length, bitIndex = 0, up = true;
+    for (var col = size - 1; col > 0; col -= 2) {
+      if (col === 6) col--;                      /* skip the timing column */
+      for (var i = 0; i < size; i++) {
+        var row = up ? size - 1 - i : i;
+        for (var k = 0; k < 2; k++) {
+          var c = col - k;
+          if (m[row][c] !== null) continue;
+          var bit = 0;
+          if (bitIndex < words.length * 8) {
+            bit = (words[bitIndex >> 3] >> (7 - (bitIndex & 7))) & 1;
+          }
+          bitIndex++;
+          m[row][c] = maskFn(mask, row, c) ? bit ^ 1 : bit;
+        }
+      }
+      up = !up;
+    }
+  }
+
+  /* ---- penalty scoring, so the chosen mask is the readable one ---- */
+  function penalty(m) {
+    var size = m.length, score = 0, r, c, run, dark = 0;
+    for (r = 0; r < size; r++) {
+      run = 1;
+      for (c = 1; c < size; c++) {
+        if (m[r][c] === m[r][c - 1]) { run++; }
+        else { if (run >= 5) score += 3 + (run - 5); run = 1; }
+      }
+      if (run >= 5) score += 3 + (run - 5);
+    }
+    for (c = 0; c < size; c++) {
+      run = 1;
+      for (r = 1; r < size; r++) {
+        if (m[r][c] === m[r - 1][c]) { run++; }
+        else { if (run >= 5) score += 3 + (run - 5); run = 1; }
+      }
+      if (run >= 5) score += 3 + (run - 5);
+    }
+    for (r = 0; r < size - 1; r++) {
+      for (c = 0; c < size - 1; c++) {
+        var v = m[r][c];
+        if (v === m[r][c + 1] && v === m[r + 1][c] && v === m[r + 1][c + 1]) score += 3;
+      }
+    }
+    for (r = 0; r < size; r++) {
+      for (c = 0; c < size; c++) if (m[r][c]) dark++;
+    }
+    var pct = Math.abs(dark * 100 / (size * size) - 50);
+    score += Math.floor(pct / 5) * 10;
+    return score;
+  }
+
+  function buildMatrix(words, version, mask) {
+    var size = version * 4 + 17;
+    var m = newMatrix(size);
+    placeFinder(m, 0, 0);
+    placeFinder(m, 0, size - 7);
+    placeFinder(m, size - 7, 0);
+    placeAlignment(m, version);
+    placeTiming(m);
+    placeVersion(m, version);
+    /* Format first, data after. placeData only fills cells still free, so
+       writing the real format bits now is both the reservation and the
+       answer — there is no second pass that could disagree with the first. */
+    placeFormat(m, mask);
+    placeData(m, words, mask);
+    return m;
+  }
+
+  /**
+   * The public call: text in, an SVG string out.
+   *
+   * Returns '' rather than a broken picture when the text will not fit —
+   * a receipt with no QR is a nuisance, a receipt with a QR that scans to
+   * garbage is a wrong payment.
+   */
+  window.qrSvg = function (text, px, quiet, forceMask) {
+    try {
+      var bytes = utf8(text);
+      var version = smallestVersion(bytes.length);
+      if (!version) return '';
+      var words = codewords(bitStream(bytes, version), version);
+      /* Normally the mask with the lowest penalty wins. forceMask pins one,
+         which is how every mask gets proved rather than only the handful a
+         typical UPI string happens to choose. */
+      var best = null, bestScore = Infinity, bestMask = 0;
+      var from = 0, to = 7;
+      if (forceMask >= 0 && forceMask <= 7) { from = to = forceMask | 0; }
+      for (var mask = from; mask <= to; mask++) {
+        var m = buildMatrix(words, version, mask);
+        var sc = penalty(m);
+        if (sc < bestScore) { bestScore = sc; best = m; bestMask = mask; }
+      }
+      var size = best.length;
+      var pad = quiet === undefined ? 4 : quiet;   /* the standard quiet zone */
+      var span = size + pad * 2;
+      var box = px || 150;
+      var parts = [];
+      for (var r = 0; r < size; r++) {
+        var c = 0;
+        while (c < size) {
+          if (!best[r][c]) { c++; continue; }
+          var run = 1;
+          while (c + run < size && best[r][c + run]) run++;
+          parts.push('M' + (c + pad) + ' ' + (r + pad) + 'h' + run + 'v1h-' + run + 'z');
+          c += run;
+        }
+      }
+      /* Which mask and version were used is written onto the picture. It
+         costs nothing, it is what a person debugging a scanner at the
+         counter would want to know, and it lets the tests prove that all
+         eight masks are reached — a mask function that is wrong but never
+         chosen is a bug waiting for the one receipt that chooses it. */
+      return '<svg xmlns="http://www.w3.org/2000/svg" width="' + box + '" height="' + box +
+        '" data-qr-mask="' + bestMask + '" data-qr-version="' + version + '"' +
+        ' viewBox="0 0 ' + span + ' ' + span + '" shape-rendering="crispEdges">' +
+        '<rect width="' + span + '" height="' + span + '" fill="#fff"/>' +
+        '<path fill="#000" d="' + parts.join('') + '"/></svg>';
+    } catch (e) {
+      return '';
+    }
+  };
+
+  /** The same thing as a data: URI, for anywhere an <img> is wanted. */
+  window.qrDataUri = function (text, px) {
+    var svg = window.qrSvg(text, px);
+    if (!svg) return '';
+    return 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
+  };
 })();
 </script>
 <!-- JsCore -->
@@ -4451,7 +5061,9 @@ function go(pg) {
   if (pg === 'dash') loadDashboard();
   if (pg === 'tdash' || pg === 'att') initAttendance();
   if (pg === 'appr') loadApprovals();
-  if (pg === 'staff') { shapeStaffPage(); loadTeachers(); }
+  if (pg === 'stu') loadHeld();
+  if (pg === 'staff') { shapeStaffPage(); loadTeachers(); loadStaffRegister(); }
+  if (pg === 'tdash') loadMyAttendance();
   if (pg === 'home') { loadCounterPins(); loadQuickSpend(); }
   if (pg === 'exp') initExpensePage();
   if (pg === 'marks') initMarksPage();
@@ -4599,7 +5211,9 @@ function renderPickList(cfg, list, key) {
       ? '<input type="checkbox" value="' + esc(s.id) + '" onclick="event.stopPropagation()">' : '';
     var tags = (s.transport ? '<span class="tag cab">' + T('li.bus', 'Bus') + '</span> ' : '') +
       (s.concession ? '<span class="tag gold">' + T('li.concession', 'Concession') + '</span> ' : '') +
-      (s.active ? '' : '<span class="tag ext">' + T('li.left', 'Left') + '</span>');
+      (s.active ? ''
+        : s.held ? '<span class="tag hold">' + T('li.hold', 'On hold') + '</span>'
+                 : '<span class="tag ext">' + T('li.left', 'Left') + '</span>');
     return '<div class="li' + (noRoll ? ' norol' : '') + '" data-id="' + esc(s.id) + '">' + box +
       '<div class="rollbadge">' + esc(noRoll ? '–' : s.roll) + '</div>' +
       '<div class="nm"><b>' + esc(s.name) + '</b><span>' + esc(s.id) + ' · ' + esc(s.cls) + '-' + esc(s.sec) +
@@ -5042,7 +5656,10 @@ function doReturn(p, mode, remarks) {
           T('ret.restored', 'month(s) of fee put back into the ledger.') + '</small>'
         : ''),
       'success');
-    loadPick('stu'); openStudent(p.student.id);
+    loadPick('stu'); loadHeld();
+    /* Only re-open the panel if this came from the student list; a return
+       started from the held list has no panel open to go back to. */
+    if (ST.student && ST.student.id === p.student.id) openStudent(p.student.id);
   }).catch(function (e) { Swal.close(); fail(e); });
 }
 
@@ -5239,6 +5856,153 @@ function downloadCsv(name, rows) {
   a.remove();
   setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
 }
+/* ===================================================================
+   Hold — children who have stopped coming
+   ===================================================================
+ *
+ * The job arrives from the register, and the register says who is still
+ * turning up. So the screen asks that question and works out the other
+ * list itself. Asking a school to tick the absentees instead is asking
+ * them to do the subtraction by hand, which is where names get missed.
+ */
+function loadHoldList() {
+  var cls = val('hCls'), sec = val('hSec');
+  if ($('hAll')) $('hAll').checked = false;
+  if (!cls) {
+    $('holdList').innerHTML = '<div class="empty">' + T('msg.pickclass', 'Pick a class first') + '</div>';
+    return;
+  }
+  $('holdList').innerHTML = '<div class="empty">' + T('c.loading', 'Loading…') + '</div>';
+  api('apiStudentList', cls, sec, false).then(function (list) {
+    ST.holdList = list;
+    if (!list.length) {
+      $('holdList').innerHTML = '<div class="empty">' + T('msg.nostudents', 'No students found') + '</div>';
+      return;
+    }
+    $('holdList').innerHTML = list.map(function (s) {
+      var noRoll = !s.roll || isNaN(parseInt(s.roll, 10));
+      return '<div class="li" data-id="' + esc(s.id) + '">' +
+        '<input type="checkbox" value="' + esc(s.id) + '" onclick="event.stopPropagation()">' +
+        '<div class="rollbadge">' + esc(noRoll ? '–' : s.roll) + '</div>' +
+        '<div class="nm"><b>' + esc(s.name) + '</b><span>' + esc(s.id) + ' · ' +
+        esc(s.cls) + '-' + esc(s.sec) + (s.father ? ' · ' + esc(s.father) : '') +
+        '</span></div></div>';
+    }).join('');
+    $('holdList').querySelectorAll('.li').forEach(function (li) {
+      li.onclick = function () {
+        var b = li.querySelector('input');
+        b.checked = !b.checked;
+        li.classList.toggle('sel', b.checked);
+      };
+    });
+  }).catch(function (e) {
+    $('holdList').innerHTML = '<div class="banner bad" style="margin:0"><div>' + esc(e.message) + '</div></div>';
+  });
+}
+
+/** Why, and are you sure — asked once, for either button. */
+function askHoldReason(count, what, run) {
+  Swal.fire({
+    title: T('hold.confirm', 'Put') + ' ' + count + ' ' + T('hold.confirm2', 'student(s) on hold?'),
+    html: '<div style="text-align:left;font-size:13.5px;line-height:1.6">' + what +
+      '<br><br>' + T('hold.what', 'From next month no fee is raised for them. They leave the dues list, the defaulter list and every count, and the fee already owed stays exactly as it is until somebody decides about it.') +
+      '</div>',
+    input: 'textarea',
+    inputPlaceholder: T('hold.whyph', 'e.g. school chhod kar gaon chale gaye, December se nahi aa rahe'),
+    showCancelButton: true,
+    confirmButtonText: T('hold.go', 'Put on hold'),
+    preConfirm: function (v) {
+      if (!v || v.trim().length < 3) {
+        Swal.showValidationMessage(T('hold.whyneed', 'Please write why.'));
+        return false;
+      }
+      return v.trim();
+    }
+  }).then(function (r) { if (r.isConfirmed) run(r.value); });
+}
+
+function afterHold(res) {
+  Swal.close();
+  if (!res.ok) return Swal.fire(T('msg.error', 'Error'), TE(res.message) || res.message, 'error');
+  Swal.fire(T('hold.done', 'Done'), esc(res.message) +
+    (res.monthsCleared ? '<br><small>' + res.monthsCleared + ' ' +
+      T('hold.cleared', 'month(s) of future fee were cleared from the ledger.') + '</small>' : ''),
+    'success');
+  loadHoldList();
+  loadHeld();
+  if (val('pCls')) loadPick('stu');
+}
+
+function holdTicked() {
+  var ids = checkedIds('holdList');
+  if (!ids.length) return Swal.fire(T('c.select', 'Select'),
+    T('hold.pick', 'Tick the children who are going on hold.'), 'warning');
+  askHoldReason(ids.length, T('hold.onlyticked', 'Only the ticked children go on hold. Everyone else stays on the roll.'), function (reason) {
+    busy(T('msg.wait', 'Please wait…'));
+    api('apiHoldStudents', { ids: ids, reason: reason }).then(afterHold)
+      .catch(function (e) { Swal.close(); fail(e); });
+  });
+}
+
+function holdRest() {
+  var cls = val('hCls'), sec = val('hSec');
+  if (!cls) return Swal.fire(T('c.select', 'Select'), T('msg.pickclass', 'Pick a class first'), 'warning');
+  var keep = checkedIds('holdList');
+  var total = (ST.holdList || []).length;
+  if (!keep.length) return Swal.fire(T('c.select', 'Select'),
+    T('hold.tickstaying', 'Tick the children who are still coming. Ticking nobody would put the whole class on hold.'), 'warning');
+  if (keep.length === total) return Swal.fire(T('hold.nonetohold', 'Nobody to hold'),
+    T('hold.alltickedmsg', 'Every child in this list is ticked, so there is nobody left to put on hold.'), 'info');
+
+  askHoldReason(total - keep.length,
+    '<b>' + keep.length + '</b> ' + T('hold.staying', 'ticked, still coming') +
+    ' · <b>' + (total - keep.length) + '</b> ' + T('hold.going', 'not ticked, going on hold'),
+    function (reason) {
+      busy(T('msg.wait', 'Please wait…'));
+      api('apiHoldRest', { cls: cls, section: sec, keepIds: keep, reason: reason })
+        .then(afterHold).catch(function (e) { Swal.close(); fail(e); });
+    });
+}
+
+/** Everybody off the roll, hold first, with the way back on each line. */
+function loadHeld() {
+  if (!$('heldList')) return;
+  $('heldList').innerHTML = '<div class="empty">' + T('c.loading', 'Loading…') + '</div>';
+  api('apiHeldStudents').then(function (r) {
+    var list = (r && r.students) || [];
+    if (!list.length) {
+      $('heldList').innerHTML = '<div class="empty">' +
+        T('held.none', 'Nobody is on hold. Every child on the books is being billed.') + '</div>';
+      return;
+    }
+    $('heldList').innerHTML = list.map(function (s) {
+      var tag = s.held
+        ? '<span class="tag hold">' + T('li.hold', 'On hold') + '</span>'
+        : '<span class="tag ext">' + T('li.left', 'Left') + '</span>';
+      return '<div class="li" data-id="' + esc(s.id) + '" onclick="bringBack(\'' + esc(s.id) + '\')">' +
+        '<div class="rollbadge">' + esc(s.roll || '–') + '</div>' +
+        '<div class="nm"><b>' + esc(s.name) + '</b><span>' + esc(s.id) + ' · ' +
+        esc(s.cls) + '-' + esc(s.section) + (s.since ? ' · ' + T('held.since', 'since') + ' ' + esc(s.since) : '') +
+        ' ' + tag + '</span></div>' +
+        '<button class="btn ok sm" onclick="event.stopPropagation();bringBack(\'' + esc(s.id) + '\')">' +
+        T('held.back', 'Bring back') + '</button></div>';
+    }).join('');
+  }).catch(function (e) {
+    $('heldList').innerHTML = '<div class="banner bad" style="margin:0"><div>' + esc(e.message) + '</div></div>';
+  });
+}
+
+/* The decision about the old fee belongs with the return, not after it —
+   so this walks straight into the same question the student panel asks. */
+function bringBack(id) {
+  busy(T('msg.wait', 'Please wait…'));
+  api('apiReturnPreview', id).then(function (p) {
+    Swal.close();
+    if (!p.ok) return Swal.fire(T('msg.error', 'Error'), TE(p.message) || p.message, 'error');
+    askReturnMode(p);
+  }).catch(function (e) { Swal.close(); fail(e); });
+}
+
 </script>
 <!-- JsFees -->
 <script>
@@ -6397,6 +7161,212 @@ function installBackupTrigger() {
     toast(r.message);
     loadBackupStatus();
   }).catch(function (e) { Swal.close(); fail(e); });
+}
+
+/* ===================================================================
+   Staff attendance
+   ===================================================================
+ *
+ * The school keeps a paper register with a time in, a time out and a
+ * signature against each teacher's name. This is the same register: the
+ * teacher signs themselves in, and the office fills in only the days a
+ * teacher could not — a leave, a sick day — because those are the days
+ * that would otherwise sit blank for ever.
+ */
+
+var ATT_WORD = { P: 'Present', L: 'Late', H: 'Leave', A: 'Absent' };
+function attWord(code) { return T('att.' + code, ATT_WORD[code] || code); }
+
+/* -------------------------------------------- the teacher's own card */
+function loadMyAttendance(ym) {
+  if (!$('myAttCard')) return;
+  if (!has('teacher')) { $('myAttCard').hidden = true; return; }
+  $('myAttCard').hidden = false;
+  api('apiMyAttendance', ym || '').then(renderMyAttendance).catch(function (e) {
+    $('myAttToday').innerHTML = '<div class="banner bad" style="margin:0"><div>' + esc(e.message) + '</div></div>';
+  });
+}
+
+function renderMyAttendance(r) {
+  if (!r || !r.ok) return;
+  ST.myAtt = r;
+  $('myAttDate').textContent = r.date;
+  var t = r.today;
+
+  /* The two buttons are the whole card, so they must never both look
+     available when only one of them is. */
+  var arrived = !!(t && t.arrival);
+  var left = !!(t && t.departure);
+  $('myInBtn').disabled = arrived;
+  $('myOutBtn').disabled = !arrived || left;
+  $('myInBtn').textContent = arrived
+    ? T('matt.inat', 'Arrived at') + ' ' + t.arrival
+    : T('matt.in', 'I have arrived');
+  $('myOutBtn').textContent = left
+    ? T('matt.outat', 'Left at') + ' ' + t.departure
+    : T('matt.out', 'I am leaving');
+
+  $('myAttState').textContent = !arrived
+    ? T('matt.notyet', 'not marked')
+    : attWord(t.status) + (left ? '' : ' · ' + T('matt.inschool', 'in school'));
+
+  $('myAttToday').innerHTML = !arrived
+    ? '<div class="attrow none">' + T('matt.nothing', 'You have not marked yourself in today.') +
+      ' <small>' + T('matt.cut', 'School time is') + ' ' + esc(r.inAt) + '</small></div>'
+    : '<div class="attrow ' + (t.status === 'L' ? 'late' : 'ok') + '">' +
+      '<span>' + T('matt.arrival', 'Arrived') + '</span><b>' + esc(t.arrival) + '</b>' +
+      '<span>' + T('matt.departure', 'Left') + '</span><b>' + esc(t.departure || '—') + '</b>' +
+      (t.status === 'L' ? '<small>' + T('matt.late', 'after') + ' ' + esc(r.inAt) + '</small>' : '') +
+      '</div>';
+
+  var m = r.summary || {};
+  $('myAttStats').innerHTML =
+    stat_(T('matt.worked', 'Days in school'), m.worked, 'ok') +
+    stat_(T('att.L', 'Late'), m.late, m.late ? 'warn' : '') +
+    stat_(T('att.H', 'Leave'), m.leave, '') +
+    stat_(T('att.A', 'Absent'), m.absent, m.absent ? 'bad' : '') +
+    /* Days nobody wrote anything against are shown separately and never
+       counted as absent — a blank means the register was not kept, which
+       is a different fact about a different person. */
+    stat_(T('matt.blank', 'Not marked'), m.notMarked, '');
+  $('myAttDays').innerHTML = dayGrid_(m.days || []);
+}
+
+function stat_(label, value, tone) {
+  return '<div class="mstat' + (tone ? ' ' + tone : '') + '"><b>' + (value || 0) + '</b><span>' + label + '</span></div>';
+}
+
+/** The cells only — whoever calls this supplies the .daygrid wrapper. */
+function dayGrid_(days) {
+  if (!days.length) return '<span class="dnone">' + T('matt.nodays', 'Nothing yet this month') + '</span>';
+  return days.map(function (d) {
+    var cls = d.sunday ? 'sun' : (d.status ? 'd' + d.status : 'blank');
+    var tip = d.sunday ? T('matt.sunday', 'Sunday')
+      : d.status ? attWord(d.status) + (d.arrival ? ' · ' + d.arrival + (d.departure ? '–' + d.departure : '') : '')
+      : T('matt.blank', 'Not marked');
+    return '<span class="dcell ' + cls + '" title="' + esc(tip) + '">' + d.day + '</span>';
+  }).join('');
+}
+
+function markMe(what) {
+  var r = ST.myAtt || {};
+  var ask = what === 'IN'
+    ? T('matt.askin', 'Mark you in now?')
+    : T('matt.askout', 'Mark you out now?');
+  Swal.fire({
+    title: ask,
+    html: '<div style="font-size:13.5px">' + T('matt.clock', 'The time is taken from the school clock, not from this phone.') +
+      '<br><b>' + esc(r.now || '') + '</b></div>',
+    showCancelButton: true,
+    confirmButtonText: what === 'IN' ? T('matt.in', 'I have arrived') : T('matt.out', 'I am leaving')
+  }).then(function (q) {
+    if (!q.isConfirmed) return;
+    busy(T('msg.wait', 'Please wait…'));
+    api('apiMarkMyAttendance', { what: what }).then(function (res) {
+      Swal.close();
+      if (!res.ok) return Swal.fire(T('msg.error', 'Error'), TE(res.message) || res.message, 'error');
+      toast(res.message);
+      loadMyAttendance();
+    }).catch(function (e) { Swal.close(); fail(e); });
+  });
+}
+
+/* ------------------------------------------- the office's register */
+function loadStaffRegister() {
+  if (!$('staffRegCard')) return;
+  if (!(has('staff') || has('reports'))) { $('staffRegCard').hidden = true; return; }
+  $('staffRegCard').hidden = false;
+  if ($('sregMonth') && !val('sregMonth')) {
+    var d = new Date();
+    setVal('sregMonth', d.getFullYear() + '-' + (d.getMonth() < 9 ? '0' : '') + (d.getMonth() + 1));
+  }
+  $('staffRegBody').innerHTML = '<div class="empty">' + T('c.loading', 'Loading…') + '</div>';
+  api('apiStaffAttendanceRegister', val('sregMonth') || '').then(renderStaffRegister)
+    .catch(function (e) {
+      $('staffRegBody').innerHTML = '<div class="banner bad" style="margin:0"><div>' + esc(e.message) + '</div></div>';
+    });
+}
+
+function renderStaffRegister(r) {
+  if (!r || !r.ok) return;
+  ST.staffReg = r;
+  if (!r.teachers.length) {
+    $('staffRegBody').innerHTML = '<div class="empty">' + T('sreg.nostaff', 'No active staff on the books') + '</div>';
+    return;
+  }
+  /* A block per teacher, not a table. A month of day cells dropped into a
+     table column gets squeezed to one cell wide and the strip runs down
+     the page instead of across it — which defeats the only thing the strip
+     is for, which is reading a month at a glance. A block gives it the
+     full width on a desk and on a phone alike. */
+  var canWrite = has('staff');                /* the director reads only */
+  $('staffRegBody').innerHTML = r.teachers.map(function (t) {
+    return '<div class="sblock">' +
+      '<div class="sblock-head">' +
+        '<div class="sblock-who"><b>' + esc(t.name) + '</b>' +
+          (t.role ? '<span>' + esc(t.role) + '</span>' : '') + '</div>' +
+        (canWrite
+          ? '<button class="btn ghost sm" onclick="markStaff(' +
+            JSON.stringify(t.id).replace(/"/g, '&quot;') + ',' +
+            JSON.stringify(t.name).replace(/"/g, '&quot;') + ')">' +
+            T('sreg.mark', 'Fill in a day') + '</button>'
+          : '') +
+      '</div>' +
+      '<div class="mstats">' +
+        stat_(T('matt.worked', 'In school'), t.worked, 'ok') +
+        stat_(T('att.L', 'Late'), t.late, t.late ? 'warn' : '') +
+        stat_(T('att.H', 'Leave'), t.leave, '') +
+        stat_(T('att.A', 'Absent'), t.absent, t.absent ? 'bad' : '') +
+        stat_(T('matt.blank', 'Not marked'), t.notMarked, '') +
+      '</div>' +
+      '<div class="daygrid">' + dayGrid_(t.days) + '</div>' +
+      '</div>';
+  }).join('') +
+    '<div class="hint" style="margin-top:10px">' +
+    T('sreg.legend', 'Green = present, amber = late, blue = leave, red = absent, hollow = nobody marked that day.') +
+    '</div>';
+}
+
+/** The office writes the day a teacher could not write themselves. */
+function markStaff(id, name) {
+  var today = new Date().toISOString().slice(0, 10);
+  Swal.fire({
+    title: name,
+    html:
+      '<div class="field" style="text-align:left"><label>' + T('c.date', 'Date') + '</label>' +
+      '<input type="date" id="msDate" class="swal2-input" style="width:100%;margin:0" value="' + today + '" max="' + today + '"></div>' +
+      '<div class="field" style="text-align:left"><label>' + T('sreg.status', 'What to record') + '</label>' +
+      '<select id="msStatus" class="swal2-input" style="width:100%;margin:0">' +
+      '<option value="H">' + T('att.H', 'Leave') + '</option>' +
+      '<option value="A">' + T('att.A', 'Absent') + '</option>' +
+      '<option value="P">' + T('att.P', 'Present') + '</option>' +
+      '<option value="L">' + T('att.L', 'Late') + '</option></select></div>' +
+      '<div class="grid g2" style="text-align:left">' +
+      '<div class="field"><label>' + T('matt.arrival', 'Arrived') + '</label><input type="time" id="msIn" class="swal2-input" style="width:100%;margin:0"></div>' +
+      '<div class="field"><label>' + T('matt.departure', 'Left') + '</label><input type="time" id="msOut" class="swal2-input" style="width:100%;margin:0"></div></div>' +
+      '<div class="field" style="text-align:left"><label>' + T('c.remarks', 'Remarks') + '</label>' +
+      '<input id="msRem" class="swal2-input" style="width:100%;margin:0" placeholder="' + T('sreg.remph', 'e.g. medical leave, informed on phone') + '"></div>',
+    showCancelButton: true,
+    confirmButtonText: T('c.save', 'Save'),
+    preConfirm: function () {
+      var d = { teacherId: id, date: document.getElementById('msDate').value,
+        status: document.getElementById('msStatus').value,
+        arrival: document.getElementById('msIn').value,
+        departure: document.getElementById('msOut').value,
+        remarks: document.getElementById('msRem').value };
+      if (!d.date) { Swal.showValidationMessage(T('sreg.needdate', 'Pick a date.')); return false; }
+      return d;
+    }
+  }).then(function (q) {
+    if (!q.isConfirmed) return;
+    busy(T('msg.wait', 'Please wait…'));
+    api('apiMarkStaffAttendance', q.value).then(function (res) {
+      Swal.close();
+      if (!res.ok) return Swal.fire(T('msg.error', 'Error'), TE(res.message) || res.message, 'error');
+      toast(res.message);
+      loadStaffRegister();
+    }).catch(function (e) { Swal.close(); fail(e); });
+  });
 }
 
 </script>
@@ -8087,7 +9057,16 @@ function downloadPdf(blob) {
 /* ------------------------------------------------------------ pieces */
 function head_(title) {
   var s = ST.boot.school;
-  return '<div class="rh"><h2>' + esc(s.name) + '</h2><p>' + esc(s.address) +
+  /* The crest is whatever the sheet holds in LOGO_URL — which, since the
+     school pasted it in as Base64, travels inside the page and prints on a
+     counter with no internet. A broken or missing logo must not push the
+     school's name off the top of a 3-inch slip, so the img is allowed to
+     collapse to nothing. */
+  var crest = s.logo
+    ? '<img class="crest" src="' + esc(s.logo) + '" alt="" ' +
+      'onerror="this.style.display=\'none\'">'
+    : '';
+  return '<div class="rh">' + crest + '<h2>' + esc(s.name) + '</h2><p>' + esc(s.address) +
     (s.tagline ? '<br><span style="font-size:11.5px">' + esc(s.tagline) + '</span>' : '') +
     '</p><div class="rt">' + title + '</div></div>';
 }
@@ -8099,14 +9078,30 @@ function foot_(doc, extra) {
     '</div><div class="cut"></div>';
 }
 function rw_(a, b) { return '<div class="rw"><span>' + a + '</span><span class="bd">' + b + '</span></div>'; }
-function qr_(amount) {
+/**
+ * The pay-by-UPI code at the foot of a receipt.
+ *
+ * Drawn here rather than fetched as a picture from a public QR service:
+ * the counter often has no internet when the slip is printed, and sending
+ * the school's UPI id to a stranger's server on every receipt was never
+ * worth a convenience. qrSvg returns '' if the string will not fit, and
+ * then no QR is printed at all — a code that scans to nothing on a
+ * receipt is worse than no code.
+ */
+function qr_(amount, label) {
   var s = ST.boot.school;
   if (!s.upi) return '';
-  var data = 'upi://pay?pa=' + encodeURIComponent(s.upi) + '&pn=' + encodeURIComponent(s.upiName || 'SCHOOL') +
-    '&am=' + amount + '&cu=INR';
-  return '<div class="qr"><span style="font-size:13px;font-weight:bold">Scan &amp; Pay Dues</span><br>' +
-    '<img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=' + encodeURIComponent(data) +
-    '"><br><span style="font-size:11px">UPI: ' + esc(s.upi) + '</span></div>';
+  var amt = Number(amount) || 0;
+  var data = 'upi://pay?pa=' + encodeURIComponent(s.upi) +
+    '&pn=' + encodeURIComponent(s.upiName || s.name || 'SCHOOL') +
+    (amt > 0 ? '&am=' + amt.toFixed(2) : '') + '&cu=INR';
+  var svg = (typeof qrSvg === 'function') ? qrSvg(data, 150) : '';
+  if (!svg) return '';
+  return '<div class="qr"><span class="qrh">' +
+    (label || T('pr.scanpay', 'Scan &amp; Pay')) +
+    (amt > 0 ? ' · ' + money(amt) : '') + '</span>' +
+    '<div class="qrbox">' + svg + '</div>' +
+    '<span class="qrid">UPI: ' + esc(s.upi) + '</span></div>';
 }
 
 /* ------------------------------------------------------- admission */
@@ -8448,9 +9443,9 @@ function printStudentQR() {
   if (!ST.student) return;
   var s = ST.boot.school, st = ST.student;
   var data = 'Name: ' + st.name + '\nID: ' + st.id + '\nClass: ' + val('sCls') + '-' + val('sSec') + '\nRoll: ' + val('sRoll');
-  var url = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(data);
+  var svg = (typeof qrSvg === 'function') ? qrSvg(data, 150) : '';
   var html = '<div class="thermal" style="text-align:center">' + head_('STUDENT QR') +
-    '<div style="margin:10px 0"><img src="' + url + '" style="width:150px;height:150px"></div>' +
+    (svg ? '<div class="qrbox" style="margin:10px auto">' + svg + '</div>' : '') +
     '<div style="font-size:14px;font-weight:bold">' + esc(st.name) + '</div>' +
     '<div style="font-size:12px">ID: ' + esc(st.id) + '</div>' +
     '<div style="font-size:12px">Class: ' + esc(val('sCls')) + ' - ' + esc(val('sSec')) + '</div>' +
