@@ -19,7 +19,7 @@
      device kisi purane script par atka hai woh apne aap isi par aa jayega.
      ====================================================================== -->
 <script>
-var API_URL = "https://script.google.com/macros/s/AKfycbwWPdiZj38vyA22g0KxG0vDSWtXKuEaut12YNAdaYus0pzmu04Q9-hQUPe-5TUBGB10/exec";
+var API_URL = "https://script.google.com/macros/s/AKfycby4v_KN4PJa6RkaDpQrQRDpUiC7E9BnEMaZGw1laM4M1UNo3HGN08dXNvc8mGfakA5pIA/exec";
 </script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -702,6 +702,40 @@ code{background:#f1ece4;border-radius:8px;padding:3px 8px;font-size:12.5px;word-
 .retrow small{flex:0 0 auto;color:#6b6b6b}
 .ret-note{margin-top:10px;font-size:12.5px;color:#4a4a4a}
 
+/* ------------------------------------------------ spending, like a chat
+   Each entry is a bubble, newest at the bottom, with the composer under it
+   where a person's thumb already is. */
+.qs-total{font-size:13px;color:#5a5a5a;white-space:nowrap}
+.qs-total b{font-size:17px;color:#101b2d;margin-left:4px}
+.qs-feed{display:flex;flex-direction:column;gap:7px;max-height:252px;overflow-y:auto;
+  padding:10px 2px;min-height:64px}
+.qs-empty{color:#8a8a8a;font-size:13.5px;text-align:center;padding:18px 6px}
+.qs-bub{align-self:flex-end;max-width:min(88%,460px);background:#eaf2ff;
+  border:1px solid #cfe0f8;border-radius:14px 14px 4px 14px;padding:8px 11px;min-width:0}
+.qs-bub.saving{opacity:.55}
+.qs-bub.failed{background:#fdeeed;border-color:#f2c4c0}
+.qs-top{display:flex;align-items:baseline;gap:8px}
+.qs-top b{font-size:16px;flex:0 0 auto}
+.qs-top span{font-size:11.5px;color:#6b6b6b;margin-left:auto;flex:0 0 auto}
+.qs-txt{font-size:13.5px;margin-top:2px;overflow-wrap:anywhere}
+.qs-bar{display:flex;gap:8px;align-items:center;border-top:1px solid #e3e8f0;padding-top:11px}
+.qs-who{flex:0 0 150px;min-width:0}
+.qs-month{flex:0 0 112px;min-width:0}
+.qs-amt{flex:0 0 108px;font-size:16px;font-weight:700;text-align:right}
+.qs-why{flex:1 1 auto;min-width:0}
+.qs-send{flex:0 0 auto;width:46px;padding:0;font-size:17px;line-height:1}
+.qs-tag{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.04em;
+  text-transform:uppercase;background:#101b2d;color:#fff;border-radius:5px;
+  padding:1px 5px;margin-right:6px;vertical-align:1px}
+.qs-bub.sal{background:#eef7ee;border-color:#cde3cd;border-radius:14px 14px 4px 14px}
+@media(max-width:560px){
+  .qs-bar{flex-wrap:wrap}
+  .qs-who{flex:1 1 130px}
+  .qs-month{flex:0 0 104px}
+  .qs-amt{flex:0 0 96px}
+  .qs-why{flex:1 1 140px}
+}
+
 /* ------------------------------------------------- choosing the columns */
 .expgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;
   text-align:left;max-height:50vh;overflow:auto;padding:4px 2px}
@@ -1312,6 +1346,35 @@ if (!/^(teacher|principal|admin|office|master)$/.test(window.START_ROLE)) {
           </div>
         </div>
         <div class="tilegrid" id="homeTiles"></div>
+
+        <!-- Spending, written down the way a person would text it.
+             The office spends small amounts all day — diesel, chalk, a
+             repair — and the full expense form, with its category, sub-head,
+             payee and mode, is more than any of that deserves. Here it is
+             an amount, a few words, and send. -->
+        <div class="card" id="quickSpendCard" hidden style="margin-top:18px">
+          <div class="card-head"><div><h3 class="hic" data-ic="💸" data-tone="gold" data-i18n="qs.title">Today's spending</h3>
+            <p data-i18n="qs.sub">Type the amount and what it was for, then send</p></div>
+            <div class="spacer"></div>
+            <div class="qs-total"><span data-i18n="qs.today">Today</span> <b id="qsTotal">₹0</b></div>
+          </div>
+          <div id="qsFeed" class="qs-feed"></div>
+          <div class="qs-bar">
+            <!-- Leave it on "Expense" and this is spending. Pick a person and
+                 it becomes their salary, which is a different register and a
+                 different thing entirely. -->
+            <select id="qsWho" class="qs-who" onchange="qsWhoChanged()">
+              <option value="" data-i18n="qs.expense">Expense</option>
+            </select>
+            <select id="qsMonth" class="qs-month" hidden></select>
+            <input id="qsAmt" class="qs-amt" inputmode="numeric" placeholder="₹"
+                   oninput="onlyDigits(this,7)" onkeydown="qsKey(event)">
+            <input id="qsWhy" class="qs-why" data-i18n-ph="qs.ph"
+                   placeholder="what was it for? e.g. diesel for the bus" onkeydown="qsKey(event)">
+            <button class="btn qs-send" onclick="quickSpend()" title="Send">➤</button>
+          </div>
+          <p class="hint" data-i18n="qs.hint">It goes into Expenses under "General". Open Expenses for the full form when you need a category, a payee or a bill number.</p>
+        </div>
 
         <!-- The counter PIN. Everybody reaches it from here, because the
              director and the principal never open Settings. -->
@@ -2882,6 +2945,23 @@ var HI = {
   /* a child who has stopped coming */
   'set.endpoint.pinned': 'यह link page के अंदर ही लिखा है (index.html में सबसे ऊपर API_URL), इसलिए हर device पर यही रहेगा। बदलना हो तो वही एक line बदलकर page दोबारा upload कीजिए।',
   /* the counter PIN */
+  /* spending, like a chat */
+  'qs.title': 'आज का खर्च',
+  'qs.sub': 'रकम और किस चीज़ का है, लिखकर भेज दीजिए',
+  'qs.today': 'आज',
+  'qs.ph': 'किस चीज़ का? जैसे बस का डीज़ल',
+  'qs.hint': 'यह Expenses में "सामान्य" के नीचे चला जाता है। category, payee या बिल नंबर चाहिए तो Expenses खोलकर पूरा फ़ॉर्म भरिए।',
+  'qs.expense': 'ख़र्च',
+  'qs.salary': 'वेतन',
+  'qs.salph': 'कुछ लिखना हो तो (ज़रूरी नहीं)',
+  'qs.again': 'दोबारा दें?',
+  'qs.payagain': 'हाँ, दोबारा दीजिए',
+  'qs.none': 'आज अभी तक कुछ नहीं लिखा गया।',
+  'qs.sending': 'भेजा जा रहा है…',
+  'qs.failed': 'सेव नहीं हुआ',
+  'qs.cat': 'सामान्य',
+  'set.psal': 'प्रधानाचार्य भी वेतन दे सकें',
+  'set.psalhint': 'आम तौर पर वेतन सिर्फ़ निदेशक देते हैं। यहाँ से प्रधानाचार्य को भी दिया जा सकता है — वे अगली बार login करने पर देख पाएँगे।',
   'pin.title': 'काउंटर PIN',
   'pin.sub': 'फ़ीस लेते समय डालना होगा, ताकि रसीद पर सही नाम आए कि पैसा किसने लिया',
   'pin.hint': 'PIN चार अंकों का होता है। न रखें तो काउंटर पर कुछ नहीं पूछा जाएगा।',
@@ -4077,6 +4157,226 @@ function clearCounterPin(role) {
   });
 }
 
+/**
+ * A salary, sent from the same box.
+ *
+ * It does not write an expense row directly: apiSaveSalary writes the salary
+ * register, marks the month on that person's grid and mirrors the expense
+ * itself. Doing it by hand here would put the money in the books twice.
+ */
+function quickSalary(id, amount, note, confirmed) {
+  var who = $('qsWho');
+  var name = who.options[who.selectedIndex].dataset.name || '';
+  var month = val('qsMonth');
+  var bub = qsBubble(amount,
+    '<span class="qs-tag">' + T('qs.salary', 'Salary') + ' ' + esc(month) + '</span>' + esc(name) +
+      (note ? ' — ' + esc(note) : ''),
+    T('qs.sending', 'sending…'), 'saving sal', '', true);
+  $('qsAmt').value = ''; $('qsWhy').value = '';
+  qsTotal();
+
+  api('apiSaveSalary', {
+    id: id, name: name, month: month, date: new Date().toISOString().slice(0, 10),
+    amount: amount, mode: 'Cash', salaryType: 'Monthly Salary',
+    remarks: note, confirm: !!confirmed
+  }).then(function (res) {
+    bub.classList.remove('saving');
+    if (res && res.ok === false && res.code === 'ALREADY_PAID') {
+      bub.remove();
+      qsTotal();
+      return Swal.fire({
+        title: T('qs.again', 'Pay again?'),
+        text: res.message,
+        icon: 'warning', showCancelButton: true,
+        confirmButtonText: T('qs.payagain', 'Yes, pay again')
+      }).then(function (r) {
+        $('qsAmt').value = String(amount);
+        $('qsWhy').value = note;
+        if (r.isConfirmed) quickSpend(true);
+      });
+    }
+    bub.querySelector('.qs-top span').textContent = res.time || '';
+    qsTotal();
+    if (typeof loadDashboard === 'function') loadDashboard();
+  }).catch(function (e) {
+    bub.classList.remove('saving');
+    bub.classList.add('failed');
+    bub.querySelector('.qs-top span').textContent = T('qs.failed', 'not saved');
+    $('qsAmt').value = String(amount);
+    $('qsWhy').value = note;
+    qsTotal();
+    fail(e);
+  });
+}
+
+/* ================================================ spending, like a chat
+ *
+ * The office spends small amounts all day — diesel, chalk, a repair — and
+ * the proper expense form wants a category, a sub-head, a payee and a mode
+ * before it will take any of them. People stopped filling it in, and money
+ * left the school without a line in the book.
+ *
+ * So: an amount, a few words, send. It writes a real expense row, the same
+ * one the full form writes, under a plain category. The full form is still
+ * there for anything that needs a bill number or a named payee.
+ */
+var QS_SEQ = 0;
+
+function loadQuickSpend() {
+  var card = $('quickSpendCard');
+  if (!card) return;
+  card.hidden = !has('expense') && !has('salary');
+  if (card.hidden) return;
+  qsFillWho();
+  var today = new Date().toISOString().slice(0, 10);
+  apiQuiet('apiExpenseList', today, today, '').then(function (rows) {
+    $('qsFeed').innerHTML = '';
+    (rows || []).forEach(function (e) {
+      var sal = /salary/i.test(e.category || '');
+      qsBubble(e.amount,
+        sal ? '<span class="qs-tag">' + T('qs.salary', 'Salary') + '</span>' +
+              esc(e.payeeName || '') + (e.description ? ' — ' + esc(e.description) : '')
+            : (e.description || e.sub || e.category),
+        e.time, sal ? 'sal' : '', '', sal);
+    });
+    qsTotal();
+    if (!(rows || []).length) {
+      $('qsFeed').innerHTML = '<div class="qs-empty">' +
+        T('qs.none', 'Nothing written down yet today.') + '</div>';
+    }
+  }).catch(function () { card.hidden = true; });
+}
+
+/**
+ * Who the money is going to.
+ *
+ * Left on "Expense" this is spending and nothing more. Pick a member of
+ * staff and it stops being an expense entry and becomes a salary payment —
+ * a different register, a slip of its own, and a mark on that person's year.
+ *
+ * Writing a salary as a plain expense would leave the salary register blank
+ * and the teacher looking unpaid, which is why this is a choice rather than
+ * something guessed from the words typed.
+ */
+function qsFillWho() {
+  var sel = $('qsWho');
+  if (!sel) return;
+  if (!has('salary')) { sel.hidden = true; return; }
+  sel.hidden = false;
+  if (sel.dataset.filled) return;
+  apiQuiet('apiTeacherList', false).then(function (rows) {
+    (rows || []).forEach(function (t) {
+      var o = document.createElement('option');
+      o.value = t.id;
+      o.textContent = t.name + (t.role ? ' · ' + t.role : '');
+      o.dataset.name = t.name;
+      o.dataset.salary = t.salary || 0;
+      sel.appendChild(o);
+    });
+    sel.dataset.filled = '1';
+    qsFillMonths();
+  }).catch(function () { sel.hidden = true; });
+}
+
+/** The last few months, newest first, because a salary is paid in arrears. */
+function qsFillMonths() {
+  var sel = $('qsMonth');
+  if (!sel || sel.dataset.filled) return;
+  var now = new Date();
+  for (var back = 0; back < 6; back++) {
+    var d = new Date(now.getFullYear(), now.getMonth() - back, 1);
+    var label = d.toLocaleDateString('en-GB', { month: 'short', year: '2-digit' }).replace(' ', '-');
+    var o = document.createElement('option');
+    o.value = label; o.textContent = label;
+    sel.appendChild(o);
+  }
+  /* last month is the usual answer, so it is the one already chosen */
+  sel.selectedIndex = Math.min(1, sel.options.length - 1);
+  sel.dataset.filled = '1';
+}
+
+function qsWhoChanged() {
+  var who = $('qsWho'), month = $('qsMonth'), why = $('qsWhy'), amt = $('qsAmt');
+  var isSalary = !!who.value;
+  month.hidden = !isSalary;
+  why.placeholder = isSalary
+    ? T('qs.salph', 'anything to note (optional)')
+    : T('qs.ph', 'what was it for? e.g. diesel for the bus');
+  /* their usual salary is filled in so the common case is one tap */
+  if (isSalary && !amt.value) {
+    var pay = Number(who.options[who.selectedIndex].dataset.salary) || 0;
+    if (pay > 0) amt.value = String(pay);
+  }
+}
+
+function qsBubble(amount, text, time, cls, id, raw) {
+  var empty = $('qsFeed').querySelector('.qs-empty');
+  if (empty) empty.remove();
+  var d = document.createElement('div');
+  d.className = 'qs-bub' + (cls ? ' ' + cls : '');
+  if (id) d.id = id;
+  d.innerHTML = '<div class="qs-top"><b>' + money(amount) + '</b><span>' +
+    esc(time || '') + '</span></div>' +
+    '<div class="qs-txt">' + (raw ? (text || '') : esc(text || '')) + '</div>';
+  $('qsFeed').appendChild(d);
+  $('qsFeed').scrollTop = $('qsFeed').scrollHeight;
+  return d;
+}
+
+function qsTotal() {
+  var sum = 0;
+  $('qsFeed').querySelectorAll('.qs-bub:not(.failed) .qs-top b').forEach(function (b) {
+    sum += Number(b.textContent.replace(/[^0-9.-]/g, '')) || 0;
+  });
+  $('qsTotal').textContent = money(sum);
+}
+
+function qsKey(ev) { if (ev.key === 'Enter') { ev.preventDefault(); quickSpend(); } }
+
+function quickSpend(confirmed) {
+  var amount = Number(val('qsAmt')) || 0;
+  var why = val('qsWhy');
+  var who = $('qsWho');
+  var staffId = who && !who.hidden ? who.value : '';
+  if (!(amount > 0)) return $('qsAmt').focus();
+  /* a salary needs no words; an expense without them is a line nobody can
+     read back in six months */
+  if (!staffId && !why) return $('qsWhy').focus();
+
+  if (staffId) return quickSalary(staffId, amount, why, confirmed === true);
+
+  /* The bubble goes up straight away and the row is written behind it. A
+     person who has typed and pressed send has finished thinking about it;
+     if the write fails the bubble turns and says so, and the words are put
+     back in the box so nothing has to be typed twice. */
+  var id = 'qs' + (++QS_SEQ);
+  var bub = qsBubble(amount, why, T('qs.sending', 'sending…'), 'saving', id);
+  $('qsAmt').value = '';
+  $('qsWhy').value = '';
+  $('qsAmt').focus();
+  qsTotal();
+
+  api('apiAddExpense', {
+    date: new Date().toISOString().slice(0, 10),
+    category: T('qs.cat', 'General'), sub: '', payeeType: '', payeeId: '',
+    payeeName: '', description: why, amount: amount, mode: 'Cash',
+    paidBy: ST.boot && ST.boot.user ? ST.boot.user : ''
+  }).then(function (res) {
+    bub.classList.remove('saving');
+    bub.querySelector('.qs-top span').textContent = res.time || '';
+    qsTotal();
+    if (typeof loadDashboard === 'function') loadDashboard();
+  }).catch(function (e) {
+    bub.classList.remove('saving');
+    bub.classList.add('failed');
+    bub.querySelector('.qs-top span').textContent = T('qs.failed', 'not saved');
+    $('qsAmt').value = String(amount);
+    $('qsWhy').value = why;
+    qsTotal();
+    fail(e);
+  });
+}
+
 function applyRoleToNav() {
   document.querySelectorAll('.navitem[data-pg]').forEach(function (b) {
     var meta = PAGE_META[b.dataset.pg];
@@ -4116,7 +4416,7 @@ function go(pg) {
   if (pg === 'tdash' || pg === 'att') initAttendance();
   if (pg === 'appr') loadApprovals();
   if (pg === 'staff') { shapeStaffPage(); loadTeachers(); }
-  if (pg === 'home') loadCounterPins();
+  if (pg === 'home') { loadCounterPins(); loadQuickSpend(); }
   if (pg === 'exp') initExpensePage();
   if (pg === 'marks') initMarksPage();
   if (pg === 'res') initResultsPage();
@@ -5724,8 +6024,17 @@ function loadSettings() {
   api('apiGetSettings').then(function (rows) {
     ST.settings = rows;
     $('setList').innerHTML = rows.map(function (r, i) {
-      return '<div class="field"><label>' + esc(r.key.replace(/_/g, ' ')) + '</label>' +
-        '<input id="set_' + i + '" value="' + esc(r.value) + '">' +
+      /* A setting whose answer is only ever yes or no gets two choices
+         rather than a box to mistype "Yes " into. */
+      var yn = /^(yes|no)$/i.test(String(r.value).trim());
+      var field = yn
+        ? '<select id="set_' + i + '">' +
+            '<option value="yes"' + (/^yes$/i.test(r.value) ? ' selected' : '') + '>' +
+              T('c.yes', 'Yes') + '</option>' +
+            '<option value="no"' + (/^yes$/i.test(r.value) ? '' : ' selected') + '>' +
+              T('c.no', 'No') + '</option></select>'
+        : '<input id="set_' + i + '" value="' + esc(r.value) + '">';
+      return '<div class="field"><label>' + esc(r.key.replace(/_/g, ' ')) + '</label>' + field +
         (r.notes ? '<div class="hint">' + esc(r.notes) + '</div>' : '') + '</div>';
     }).join('');
   }).catch(function () { $('setList').innerHTML = '<div class="empty">—</div>'; });
