@@ -19,7 +19,7 @@
      device kisi purane script par atka hai woh apne aap isi par aa jayega.
      ====================================================================== -->
 <script>
-var API_URL = "https://script.google.com/macros/s/AKfycby4v_KN4PJa6RkaDpQrQRDpUiC7E9BnEMaZGw1laM4M1UNo3HGN08dXNvc8mGfakA5pIA/exec";
+var API_URL = "https://script.google.com/macros/s/AKfycbwzLIqSV4YVExDULKz5bx11PhTFD7KNukX0HeY1HjS07wcLT9wayFvsQ7G5bm_fwDMzRA/exec";
 </script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1345,14 +1345,12 @@ if (!/^(teacher|principal|admin|office|master)$/.test(window.START_ROLE)) {
             <p id="homeSub" data-i18n="home.sub">Tap what you want to do.</p>
           </div>
         </div>
-        <div class="tilegrid" id="homeTiles"></div>
-
         <!-- Spending, written down the way a person would text it.
              The office spends small amounts all day — diesel, chalk, a
              repair — and the full expense form, with its category, sub-head,
              payee and mode, is more than any of that deserves. Here it is
              an amount, a few words, and send. -->
-        <div class="card" id="quickSpendCard" hidden style="margin-top:18px">
+        <div class="card" id="quickSpendCard" hidden style="margin-bottom:18px">
           <div class="card-head"><div><h3 class="hic" data-ic="💸" data-tone="gold" data-i18n="qs.title">Today's spending</h3>
             <p data-i18n="qs.sub">Type the amount and what it was for, then send</p></div>
             <div class="spacer"></div>
@@ -1375,6 +1373,8 @@ if (!/^(teacher|principal|admin|office|master)$/.test(window.START_ROLE)) {
           </div>
           <p class="hint" data-i18n="qs.hint">It goes into Expenses under "General". Open Expenses for the full form when you need a category, a payee or a bill number.</p>
         </div>
+
+        <div class="tilegrid" id="homeTiles"></div>
 
         <!-- The counter PIN. Everybody reaches it from here, because the
              director and the principal never open Settings. -->
@@ -1773,7 +1773,7 @@ if (!/^(teacher|principal|admin|office|master)$/.test(window.START_ROLE)) {
 
         <div class="split-3-2">
           <div class="card" id="staffListCard">
-            <div class="card-head"><div><h3 class="hic" data-i18n="nav.staff" data-ic="👥">Staff</h3></div><div class="spacer"></div>
+            <div class="card-head"><div><h3 class="hic" data-i18n="staff.listhead" data-ic="👥">Staff</h3></div><div class="spacer"></div>
               <button class="btn sm ghost" id="tAddBtn" onclick="toggle(&#39;tAddForm&#39;, true)" data-i18n="staff.add">+ Add someone</button></div>
             <div id="tAddForm1" hidden>
               <div class="grid g2">
@@ -2951,6 +2951,10 @@ var HI = {
   'qs.today': 'आज',
   'qs.ph': 'किस चीज़ का? जैसे बस का डीज़ल',
   'qs.hint': 'यह Expenses में "सामान्य" के नीचे चला जाता है। category, payee या बिल नंबर चाहिए तो Expenses खोलकर पूरा फ़ॉर्म भरिए।',
+  'staff.listhead': 'स्टाफ़',
+  'nav.staffonly': 'स्टाफ़ और PIN',
+  'nav.staffonly.c': 'स्टाफ़ के record और teacher PIN',
+  'qs.nolist': 'आज की सूची नहीं आ पाई — लिखना फिर भी चलेगा।',
   'qs.expense': 'ख़र्च',
   'qs.salary': 'वेतन',
   'qs.salph': 'कुछ लिखना हो तो (ज़रूरी नहीं)',
@@ -3416,7 +3420,7 @@ function renderHome() {
     return '<button class="tile" onclick="go(\'' + pg + '\')">' +
       '<span class="tile-ic">' + m.ic + '</span>' +
       '<b>' + esc(T(m.key, m.t)) + '</b>' +
-      '<span>' + esc(T('crumb.' + pg, m.c)) + '</span></button>';
+      '<span>' + esc(T(m.ckey || ('crumb.' + pg), m.c)) + '</span></button>';
   }).join('');
   $('homeGreet').textContent = greeting() + ', ' + roleName() + '!';
   $('homeSub').textContent = T('home.sub', 'Tap what you want to do.');
@@ -3428,7 +3432,7 @@ function pageTitle(pg) {
 }
 function pageCrumb(pg) {
   var m = PAGE_META[pg];
-  return m ? T('crumb.' + pg, m.c) : '';
+  return m ? T(m.ckey || ('crumb.' + pg), m.c) : '';
 }
 
 /** First page each role lands on. */
@@ -4229,6 +4233,9 @@ function loadQuickSpend() {
   if (card.hidden) return;
   qsFillWho();
   var today = new Date().toISOString().slice(0, 10);
+  /* If today's list cannot be fetched the box still works — being unable to
+     show what was spent is no reason to stop somebody writing down what they
+     are spending now. It used to hide the whole card on any error. */
   apiQuiet('apiExpenseList', today, today, '').then(function (rows) {
     $('qsFeed').innerHTML = '';
     (rows || []).forEach(function (e) {
@@ -4244,7 +4251,11 @@ function loadQuickSpend() {
       $('qsFeed').innerHTML = '<div class="qs-empty">' +
         T('qs.none', 'Nothing written down yet today.') + '</div>';
     }
-  }).catch(function () { card.hidden = true; });
+  }).catch(function () {
+    $('qsFeed').innerHTML = '<div class="qs-empty">' +
+      T('qs.nolist', 'Could not load today\u2019s list — you can still write one down.') +
+      '</div>';
+  });
 }
 
 /**
@@ -4378,9 +4389,34 @@ function quickSpend(confirmed) {
 }
 
 function applyRoleToNav() {
+  /* The Staff page is open to two people for two different reasons, so it
+     must not advertise the same thing to both. A principal who cannot pay a
+     salary should not be offered one from the menu and then find the panel
+     missing — that reads as a fault in the app rather than as a decision the
+     school made. */
+  if (PAGE_META.staff) {
+    var pays = has('salary');
+    PAGE_META.staff.t = pays ? 'Staff & Salary' : 'Staff & PINs';
+    PAGE_META.staff.key = pays ? 'nav.staff' : 'nav.staffonly';
+    PAGE_META.staff.c = pays ? 'Salary, PINs and expenses' : 'Staff records and teacher PINs';
+    PAGE_META.staff.ckey = pays ? 'nav.staff.c' : 'nav.staffonly.c';
+  }
+
   document.querySelectorAll('.navitem[data-pg]').forEach(function (b) {
     var meta = PAGE_META[b.dataset.pg];
     b.hidden = !(meta && has(meta.scope));
+    /* The sidebar label is written into the page by hand, so changing
+       PAGE_META alone leaves the old wording sitting in the menu. Only the
+       Staff item changes with the role, and only its label is rewritten —
+       the others keep the shorter wording the sidebar was written with.
+       The cached English original has to move too, or applyLang() puts the
+       old words back the moment the language is switched. */
+    if (b.dataset.pg !== 'staff' || !meta) return;
+    var lbl = b.querySelector('span:not(.ic):not(.badge)');
+    if (!lbl) return;
+    lbl.setAttribute('data-i18n', meta.key);
+    lbl.setAttribute('data-en', meta.t);
+    lbl.textContent = T(meta.key, meta.t);
   });
   document.querySelectorAll('.nav-sep').forEach(function (sep) {
     var n = sep.nextElementSibling, any = false;
